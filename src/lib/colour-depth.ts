@@ -85,3 +85,49 @@ export function seenAt(refl: readonly number[], m: number): [number, number, num
 const hex2 = (v: number) => Math.round(v).toString(16).padStart(2, "0");
 export const toHex = (c: readonly number[]) => `#${hex2(c[0])}${hex2(c[1])}${hex2(c[2])}`.toUpperCase();
 export const toCss = (c: readonly number[]) => `rgb(${Math.round(c[0])} ${Math.round(c[1])} ${Math.round(c[2])})`;
+
+/**
+ * 5×4 SVG feColorMatrix string reproducing the exact 5-band underwater spectral
+ * attenuation, eye exposure adaptation, and saturation rolloff of `seenAt` on a
+ * full-colour raster specimen, interpolated smoothly toward identity under a
+ * white submersible lamp (`lamp` in 0…1).
+ */
+export function depthColorMatrix(m: number, lamp: number): string {
+  let tr = 0;
+  let tg = 0;
+  let tb = 0;
+  let ambient = 0;
+  for (let i = 0; i < 5; i++) {
+    const t = transmit(i, m);
+    ambient += t * LUMA[i];
+    tr += t * BASIS[i][0];
+    tg += t * BASIS[i][1];
+    tb += t * BASIS[i][2];
+  }
+  const exposure = Math.pow(Math.max(ambient, 1e-4), -0.36);
+  const tone = (c: number) => {
+    const v = c * exposure;
+    return (1.35 * v) / (1 + 0.35 * v);
+  };
+  const gR = clamp(tone(tr), 0, 1.4);
+  const gG = clamp(tone(tg), 0, 1.4);
+  const gB = clamp(tone(tb), 0, 1.4);
+  const sat = 0.55 + 0.45 * ambient;
+  const inv = 1 - sat;
+  const k = clamp(lamp, 0, 1);
+  const mix = (depthVal: number, idVal: number) => (depthVal + (idVal - depthVal) * k).toFixed(4);
+
+  const rR = mix(gR * (sat + inv * 0.2126), 1);
+  const rG = mix(gG * (inv * 0.7152), 0);
+  const rB = mix(gB * (inv * 0.0722), 0);
+
+  const gR2 = mix(gR * (inv * 0.2126), 0);
+  const gG2 = mix(gG * (sat + inv * 0.7152), 1);
+  const gB2 = mix(gB * (inv * 0.0722), 0);
+
+  const bR = mix(gR * (inv * 0.2126), 0);
+  const bG = mix(gG * (inv * 0.7152), 0);
+  const bB = mix(gB * (sat + inv * 0.0722), 1);
+
+  return `${rR} ${rG} ${rB} 0 0 ${gR2} ${gG2} ${gB2} 0 0 ${bR} ${bG} ${bB} 0 0 0 0 0 1 0`;
+}

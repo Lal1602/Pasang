@@ -1,107 +1,87 @@
-import { Chain, type Creature, noise1, rgba, ribbon, rimLight, seeded, smooth, stamp } from "./kit";
+import { type Creature, drawVerticalSwaySprite, isSpriteReady, loadCreatureSprite, noise1, seeded, stamp } from "./kit";
 
 const W = 160;
 const H = 420;
-const GLASS = [206, 226, 232] as const;
-const AMBER = [232, 174, 140] as const;
 const PALE = "176, 222, 236";
-const REST = 9.4;
+/** Measured stem centerline coordinates on /assets/creatures/siphonophore.png in 160x420 design units. */
+const STEM_PTS: readonly (readonly [number, number])[] = [
+  [80.7, 117.7],
+  [77.0, 146.0],
+  [89.2, 174.7],
+  [70.7, 203.3],
+  [87.3, 232.0],
+  [72.7, 260.3],
+  [83.6, 289.0],
+  [81.1, 317.7],
+  [78.1, 346.0],
+  [79.5, 374.7],
+];
 
 /**
- * A siphonophore: a colony living as one animal. Glassy swimming bells pulse
- * in turn at the top; below them a long stem sways in the current, hung with
- * little clusters and trailing threads. Light runs down it in a wave, and it
- * pulls itself short when the lantern comes close.
+ * A siphonophore: a colonial animal rendered from a crystalline deep-sea
+ * specimen sprite. It sways gently in the current, pulls itself shorter when
+ * the lantern comes close, and ripples with a travelling wave of pale light.
  */
 export function createSiphonophore(seed: number, lite: boolean): Creature {
+  const sprite = loadCreatureSprite("/assets/creatures/siphonophore.png");
   const rand = seeded(seed);
   const nz = noise1(seed + 13);
-  const N = lite ? 22 : 34;
-  const stem = new Chain(N, REST);
   const s0 = rand() * 10;
-  const threads = Array.from({ length: N }, () => 7 + rand() * 9);
-  let x = 80;
-  let y = 34;
+  const slices = lite ? 18 : 28;
+  let baseX = 0;
+  let baseY = 0;
   let shrink = 1;
-  let primed = false;
+  let lastT = 0;
 
-  const bell = (bx: number, by: number, w: number, h: number) => {
-    const p = new Path2D();
-    p.moveTo(bx - w / 2, by + h * 0.3);
-    p.bezierCurveTo(bx - w / 2, by - h * 0.7, bx + w / 2, by - h * 0.7, bx + w / 2, by + h * 0.3);
-    p.quadraticCurveTo(bx, by + h * 0.62, bx - w / 2, by + h * 0.3);
-    return p;
+  /** Horizontal current sway as a function of vertical coordinate u in [0, 1]. */
+  const swayX = (u: number, t: number) => {
+    const stemU = Math.max(0, (u - 0.18) / 0.82);
+    return baseX + (9 * nz(t * 0.25 + stemU * 1.8 + s0) + 5.5 * Math.sin(t * 0.65 + stemU * 4.2)) * stemU;
+  };
+
+  /** Vertical mapping: top swimming bells stay near top; stem contracts upward under lantern. */
+  const mapY = (u: number) => {
+    const pivot = 0.24;
+    if (u <= pivot) return baseY + u * H;
+    return baseY + (pivot + (u - pivot) * shrink) * H;
   };
 
   return {
     w: W,
     h: H,
     step(dt, t, lamp) {
-      x = 80 + 10 * nz(t * 0.11 + s0);
-      y = 34 + 4 * Math.sin(t * 0.4 + s0);
-      const mid = Math.floor(N / 2);
-      const d = Math.hypot(lamp.x - stem.x[mid], lamp.y - stem.y[mid]);
-      const goal = d < 150 ? 0.62 : 1;
-      shrink += (goal - shrink) * (1 - Math.exp(-dt * (goal < shrink ? 3 : 0.5)));
-      stem.rest = REST * shrink;
-      if (!primed) stem.reset(x, y + 58, 0, 1);
-      stem.pin(x, y + 58);
-      stem.step(dt, 0, 9, 0.9, (i) => [12 * nz(t * 0.25 + i * 0.06 + s0) + 6 * Math.sin(t * 0.5 + i * 0.15), 0], 4);
-      primed = true;
+      baseX = 8 * nz(t * 0.11 + s0);
+      baseY = 4 * Math.sin(t * 0.4 + s0);
+      lastT = t;
+      const midU = 0.56;
+      const midX = 80 + swayX(midU, t);
+      const midY = mapY(midU);
+      const d = Math.hypot(lamp.x - midX, lamp.y - midY);
+      const goal = d < 150 ? 0.72 : 1;
+      shrink += (goal - shrink) * (1 - Math.exp(-dt * (goal < shrink ? 3 : 0.6)));
     },
     body(ctx, lamp, t) {
-      const k = lamp.k;
-      // Float and swimming bells, pulsing one after another.
-      const float = new Path2D();
-      float.ellipse(x, y - 6, 4.2, 7, 0, 0, Math.PI * 2);
-      ctx.fillStyle = rgba(GLASS, 0.1 + 0.3 * k);
-      ctx.fill(float);
-      for (let i = 0; i < 4; i++) {
-        const pulse = Math.max(0, Math.sin(t * 2.6 - i * 0.9));
-        const side = i % 2 ? 6 : -6;
-        const b = bell(x + side, y + 8 + i * 12, 22 * (1 - 0.12 * pulse), 14 * (1 + 0.06 * pulse));
-        ctx.fillStyle = rgba(GLASS, 0.05 + 0.18 * k);
-        ctx.fill(b);
-        rimLight(ctx, b, x + side, y + 8 + i * 12, 12, lamp, 0.8, 0.9);
-      }
-
-      // The stem.
-      const [sx, sy] = smooth(stem.x, stem.y, N, 3);
-      ctx.fillStyle = rgba(GLASS, 0.14 + 0.4 * k);
-      ctx.fill(ribbon(sx, sy, sx.length, (u) => 1.7 - u * 0.9));
-
-      // Clusters on the stem, each trailing a pair of threads the way the water goes.
-      for (let i = 2; i < N; i += 3) {
-        const cx = stem.x[i];
-        const cy = stem.y[i];
-        const vx = stem.x[i] - stem.px[i];
-        const drift = Math.max(-1, Math.min(1, -vx * 0.6));
-        const bract = new Path2D();
-        bract.ellipse(cx + 3, cy, 4.2, 2.6, 0.5, 0, Math.PI * 2);
-        ctx.fillStyle = rgba(GLASS, 0.06 + 0.22 * k);
-        ctx.fill(bract);
-        ctx.fillStyle = rgba(AMBER, 0.08 + 0.34 * k);
-        ctx.beginPath();
-        ctx.ellipse(cx - 2, cy + 3, 1.8, 3, -0.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = rgba(GLASS, 0.05 + 0.22 * k);
-        ctx.lineWidth = 0.5;
-        ctx.beginPath();
-        for (const side of [-1, 1]) {
-          const len = threads[i] * (side > 0 ? 1 : 0.8);
-          ctx.moveTo(cx - 1, cy + 4);
-          ctx.quadraticCurveTo(cx + side * 3 + drift * 6, cy + len * 0.6, cx + side * 2 + drift * 10, cy + len);
-        }
-        ctx.stroke();
-      }
+      if (!isSpriteReady(sprite)) return;
+      ctx.save();
+      ctx.globalAlpha = 0.84 + 0.16 * lamp.k;
+      drawVerticalSwaySprite(ctx, sprite, W, H, slices, (u) => swayX(u, t), mapY);
+      ctx.restore();
     },
     lights(ctx, glow, t) {
       const g = glow(PALE);
-      for (let i = 2; i < N; i += 3) {
-        const b = Math.pow(Math.max(0, Math.sin(Math.PI * 2 * (t * 0.55 - i * 0.045))), 6);
-        stamp(ctx, g, stem.x[i], stem.y[i], 8 + 5 * b, 0.12 + 0.75 * b);
+      for (let i = 0; i < STEM_PTS.length; i++) {
+        const [px, py] = STEM_PTS[i];
+        const u = py / H;
+        const x = px + swayX(u, t);
+        const y = mapY(u);
+        const b = Math.pow(Math.max(0, Math.sin(Math.PI * 2 * (t * 0.55 - i * 0.11))), 6);
+        stamp(ctx, g, x, y, 9 + 6 * b, 0.12 + 0.75 * b);
       }
     },
-    anchor: () => [stem.x[stem.n - 3] - 4, stem.y[stem.n - 3]],
+    anchor: () => {
+      const [px, py] = STEM_PTS[STEM_PTS.length - 1];
+      const u = py / H;
+      return [px + swayX(u, lastT) - 4, mapY(u)];
+    },
   };
 }

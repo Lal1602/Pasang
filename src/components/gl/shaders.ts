@@ -73,35 +73,23 @@ float fbm(vec2 p) {
   return v;
 }
 
-vec2 hash2(vec2 p) {
-  p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
-  return fract(sin(p) * 43758.5453);
-}
-
-// Distance between nearest and second-nearest moving cell points: small on cell edges.
-float cellEdge(vec2 p, float t) {
-  vec2 n = floor(p);
-  vec2 f = fract(p);
-  float d1 = 8.0;
-  float d2 = 8.0;
-  for (int j = -1; j <= 1; j++) {
-    for (int i = -1; i <= 1; i++) {
-      vec2 g = vec2(float(i), float(j));
-      vec2 o = hash2(n + g);
-      o = 0.5 + 0.42 * sin(t + 6.2831 * o);
-      float d = length(g + o - f);
-      if (d < d1) { d2 = d1; d1 = d; }
-      else if (d < d2) { d2 = d; }
-    }
-  }
-  return d2 - d1;
-}
-
+// Organic liquid caustic interference: layered domain-warped wave ripples
+// that focus light into curving aquatic ribbons instead of hard polygonal Voronoi nets.
 float caustic(vec2 p, float t) {
-  vec2 w = vec2(noise(p * 0.7 + t * 0.07), noise(p * 0.7 - t * 0.05 + 3.1)) * 1.1;
-  float a = cellEdge(p + w, t * 0.55);
-  float b = cellEdge(p * 1.7 - w + 4.0, t * 0.45 + 1.7);
-  return pow(1.0 - smoothstep(0.0, 0.2, a), 3.0) * 0.75 + pow(1.0 - smoothstep(0.0, 0.16, b), 3.0) * 0.4;
+  vec2 uv = p * 1.15;
+  float v = 0.0;
+  vec2 q = uv;
+  for (int i = 0; i < 3; i++) {
+    float fi = float(i);
+    q += vec2(
+      cos(q.y * 1.45 + t * (0.42 + fi * 0.14) + fi * 2.1),
+      sin(q.x * 1.38 - t * (0.36 + fi * 0.12) + fi * 1.7)
+    ) * 0.58;
+    float wave = abs(sin(q.x + cos(q.y * 1.15 + t * 0.25)) + cos(q.y + sin(q.x * 1.1 - t * 0.2)));
+    v += 1.0 / (0.18 + wave * 2.4);
+  }
+  v /= 3.0;
+  return pow(clamp((v - 0.52) * 0.92, 0.0, 1.0), 2.15);
 }
 
 // Expanding rings from taps/flicks, returned as a 2D displacement in px.
@@ -227,23 +215,40 @@ void main() {
       float yN = p.y / H;
       float d = uDepth;
       float day = 0.35 + 0.65 * uDaylight;
-      vec3 shallow = mix(uWaterFar, vec3(0.42, 0.66, 0.66), 0.45) * day;
+      vec3 shallow = mix(uWaterFar, vec3(0.38, 0.68, 0.68), 0.52) * day;
       vec3 top = mix(shallow, uDeep, smoothstep(0.0, 0.55, d));
       top = mix(top, uAbyss, smoothstep(0.5, 1.0, d));
-      vec3 bottom = mix(uDeep * (0.55 + 0.45 * uDaylight), uAbyss, smoothstep(0.1, 0.75, d));
-      under = mix(top, bottom, smoothstep(0.0, 1.0, yN * 0.85 + d * 0.3));
-      float glow = exp(-max(p.y - wl, 0.0) / (H * (0.55 - 0.35 * d)));
-      under += vec3(0.1, 0.17, 0.16) * glow * (1.0 - d) * day;
+      vec3 bottom = mix(uDeep * (0.48 + 0.44 * uDaylight), uAbyss, smoothstep(0.1, 0.75, d));
+      under = mix(top, bottom, smoothstep(0.0, 1.0, pow(yN, 0.9) * 0.9 + d * 0.28));
+
+      // Snell's window: luminous turquoise-ivory canopy glow looking up toward the surface.
+      float surfDist = max(p.y - wl, 0.0);
+      float canopy = exp(-surfDist / (H * (0.42 - 0.26 * d)));
+      float snellX = exp(-pow((p.x / W - 0.46) * 1.55, 2.0));
+      float surfRipple = 0.88 + 0.12 * sin(p.x * 0.014 + t * 0.9 + noise(vec2(p.x * 0.008, t * 0.25)) * 3.0);
+      under += mix(vec3(0.1, 0.2, 0.2), vec3(0.28, 0.42, 0.39), snellX) * canopy * surfRipple * (1.0 - d) * day * 0.68;
 
       vec2 rip = ripples(p, 1.0);
       if (uShafts > 0.0) {
-        float sx = p.x / W + yN * 0.32;
-        float sh = pow(fbm(vec2(sx * 6.0, t * 0.07)), 3.0) * 1.5;
-        under += vec3(0.72, 0.9, 0.84) * sh * uShafts * (1.0 - yN * 0.65) * 0.2 * day;
+        // Perspective volumetric god-rays fanning down from the sunlit surface.
+        vec2 origin = vec2(W * 0.42, -H * 0.26);
+        vec2 rel = p - origin;
+        float fan = rel.x / max(rel.y, 1.0);
+        float broad = pow(fbm3(vec2(fan * 4.4 + t * 0.035, t * 0.055)), 2.2);
+        float fine = pow(0.5 + 0.5 * sin(fan * 18.0 + fbm3(vec2(fan * 3.0, t * 0.09)) * 4.5 - t * 0.22), 3.0);
+        float rays = (broad * 1.15 + fine * 0.42) * pow(1.0 - clamp(yN, 0.0, 1.0), 1.15);
+        vec3 rayCol = mix(vec3(0.64, 0.88, 0.84), vec3(0.95, 0.96, 0.86), 0.35 * uDaylight);
+        under += rayCol * rays * uShafts * 0.24 * day;
       }
       if (uCaustics > 0.0) {
-        float c = caustic(p / 150.0 + rip * 0.01, t);
-        under += vec3(0.78, 0.95, 0.9) * c * uCaustics * 0.15 * day * (1.0 - yN * 0.45);
+        // Flowing liquid caustics with subtle warm-aqua dispersion, strongest near the surface.
+        vec2 cp = p / (min(W, H) * 0.22) + rip * 0.008;
+        float c1 = caustic(cp, t * 0.85);
+        float c2 = caustic(cp * 1.38 + vec2(3.2, -1.9), t * 0.65 + 1.4);
+        float cMix = c1 * 0.72 + c2 * 0.38;
+        float depthFade = exp(-yN * 1.45) * (0.45 + 0.55 * snellX);
+        vec3 caustCol = mix(vec3(0.68, 0.92, 0.89), vec3(0.98, 0.96, 0.86), smoothstep(0.35, 0.95, c1));
+        under += caustCol * cMix * uCaustics * 0.22 * day * depthFade;
       }
       under += (rip.x + rip.y) * 0.003 * (1.0 - d);
     }

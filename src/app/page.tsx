@@ -40,9 +40,7 @@ export default function Page() {
       <Sounding />
       <CupCompanion />
       <main id="main">
-        <Suspense fallback={null}>
-          <Now />
-        </Suspense>
+        <Now />
         <Suspense fallback={null}>
           <Pull />
         </Suspense>

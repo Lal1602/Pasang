@@ -3,15 +3,15 @@
 import { gsap } from "gsap";
 import { useEffect, useRef, useState } from "react";
 import { env, initEnv } from "@/lib/env";
-import { fireIntro } from "@/lib/intro";
+import { fireIntro, onHeroReady } from "@/lib/intro";
 import { oceanState } from "@/lib/ocean-state";
 import { lenisRef } from "@/lib/scroll";
 
 /**
- * "Reading your sky…" — counts to 100 while the fonts arrive, the number
- * filling like a rising tide, then lifts away on a wave. The ocean shader is
- * deliberately not waited for: the hero has a CSS sea that the WebGL one
- * crossfades over. First visit per session only; skipped for reduced motion.
+ * "Reading your sky…" — counts to 100 while fonts, hero layout, and the first
+ * WebGL ocean frame settle, the number filling like a rising tide, then lifts
+ * away on a wave. Runs at a brisker pace on repeat visits/refreshes so the
+ * jumbotron never flashes unhydrated or mid-transition; skipped for reduced motion.
  */
 export function Preloader() {
   const [gone, setGone] = useState(false);
@@ -24,31 +24,98 @@ export function Preloader() {
   useEffect(() => {
     initEnv();
     const el = root.current;
-    const seen = document.documentElement.hasAttribute("data-seen");
-    if (!el || seen || env.reduced) {
-      fireIntro();
-      const t = window.setTimeout(() => setGone(true), 0);
-      return () => window.clearTimeout(t);
+    if (!el || env.reduced) {
+      const offHero = onHeroReady(() => {
+        fireIntro();
+        setGone(true);
+      });
+      const fallback = window.setTimeout(() => {
+        fireIntro();
+        setGone(true);
+      }, 300);
+      return () => {
+        offHero();
+        window.clearTimeout(fallback);
+      };
     }
 
+    const seen = document.documentElement.hasAttribute("data-seen");
     lenisRef.current?.stop();
     oceanState.held = true;
-    const ready = { fonts: false };
+
+    const ready = {
+      fonts: false,
+      hero: false,
+      ocean: oceanState.ready,
+    };
     const progress = { v: 0 };
     let shown = 0;
-    const target = () => (ready.fonts ? 100 : 45);
 
-    document.fonts?.ready.then(() => (ready.fonts = true));
-    const giveUp = window.setTimeout(() => (ready.fonts = true), 2200);
+    const allReady = () => ready.fonts && ready.hero && ready.ocean;
+    const target = () => {
+      if (allReady()) return 100;
+      let cap = 28;
+      if (ready.hero) cap += 20;
+      if (ready.fonts) cap += 24;
+      if (ready.ocean) cap += 20;
+      return cap;
+    };
 
-    const minEnd = performance.now() + 700;
+    let alive = true;
+    document.fonts?.ready.then(() => {
+      if (alive) ready.fonts = true;
+    });
+    const offHero = onHeroReady(() => {
+      if (alive) ready.hero = true;
+    });
+    const onOceanReady = () => {
+      if (alive) ready.ocean = true;
+    };
+    window.addEventListener("ocean:ready", onOceanReady, { once: true });
+
+    // Safety ceiling: never trap the visitor if fonts or WebGL fail/stall.
+    const giveUp = window.setTimeout(() => {
+      ready.fonts = true;
+      ready.hero = true;
+      ready.ocean = true;
+    }, 1800);
+
+    const minEnd = performance.now() + (seen ? 420 : 750);
+    const rate = seen ? 9 : 5.5;
+    const floorSpeed = seen ? 26 : 16;
     let exiting = false;
-    // Time-based, so a slow device fills at the same pace as a fast one.
+    let exitTl: gsap.core.Timeline | null = null;
+
+    const exit = () => {
+      if (exiting) return;
+      exiting = true;
+      gsap.ticker.remove(tick);
+      oceanState.textDirty = true;
+      oceanState.held = false;
+      try {
+        sessionStorage.setItem("pasang:seen", "1");
+      } catch {}
+      exitTl = gsap
+        .timeline({
+          onComplete: () => {
+            lenisRef.current?.start();
+            setGone(true);
+          },
+        })
+        .to(el.querySelectorAll("[data-pre-fade]"), { opacity: 0, y: -18, duration: 0.42, ease: "power2.in" }, 0.08)
+        .to(edge.current, { attr: { d: "M0 0 H100 V0 C70 26 30 26 0 0 Z" }, duration: 0.45, ease: "power2.in" }, 0.14)
+        .to(el, { yPercent: -100, duration: 0.88, ease: "expo.inOut" }, 0.2)
+        .to(edge.current, { attr: { d: "M0 0 H100 V0 C70 0 30 0 0 0 Z" }, duration: 0.55, ease: "power2.out" }, 0.8)
+        .add(fireIntro, 0.58);
+    };
+
     const tick = (_time: number, deltaMs: number) => {
       if (exiting) return;
+      if (oceanState.ready) ready.ocean = true;
       const dt = Math.min(deltaMs, 100) / 1000;
-      progress.v += (target() - progress.v) * (1 - Math.exp(-dt * 5)) + dt * 14;
-      progress.v = Math.min(progress.v, target());
+      const cap = target();
+      progress.v += (cap - progress.v) * (1 - Math.exp(-dt * rate)) + dt * floorSpeed;
+      progress.v = Math.min(progress.v, cap);
       const v = Math.min(100, Math.round(progress.v));
       if (v !== shown) {
         shown = v;
@@ -57,35 +124,19 @@ export function Preloader() {
         if (ghost.current) ghost.current.textContent = label;
         if (fill.current) fill.current.style.clipPath = `inset(${100 - v}% 0 0 0)`;
       }
-      if (v >= 100 && performance.now() > minEnd) exit();
+      if (v >= 100 && allReady() && performance.now() > minEnd) exit();
     };
     gsap.ticker.add(tick);
 
-    const exit = () => {
-      exiting = true;
-      gsap.ticker.remove(tick);
-      oceanState.held = false;
-      try {
-        sessionStorage.setItem("pasang:seen", "1");
-      } catch {}
-      gsap
-        .timeline({
-          onComplete: () => {
-            lenisRef.current?.start();
-            setGone(true);
-          },
-        })
-        .to(el.querySelectorAll("[data-pre-fade]"), { opacity: 0, y: -20, duration: 0.5, ease: "power2.in" }, 0.15)
-        .to(edge.current, { attr: { d: "M0 0 H100 V0 C70 26 30 26 0 0 Z" }, duration: 0.5, ease: "power2.in" }, 0.2)
-        .to(el, { yPercent: -100, duration: 0.95, ease: "expo.inOut" }, 0.25)
-        .to(edge.current, { attr: { d: "M0 0 H100 V0 C70 0 30 0 0 0 Z" }, duration: 0.6, ease: "power2.out" }, 0.9)
-        .add(fireIntro, 0.75);
-    };
-
     return () => {
+      alive = false;
       gsap.ticker.remove(tick);
+      exitTl?.kill();
+      offHero();
+      window.removeEventListener("ocean:ready", onOceanReady);
       window.clearTimeout(giveUp);
       oceanState.held = false;
+      lenisRef.current?.start();
     };
   }, []);
 
@@ -97,8 +148,8 @@ export function Preloader() {
         <p className="mono opacity-70" data-pre-fade="">
           Reading your sky
         </p>
-        <p className="display relative text-[clamp(7rem,26vw,18rem)] leading-[0.8] tabular-nums" data-pre-fade="">
-          <span ref={ghost} className="text-transparent [-webkit-text-stroke:1px_var(--color-ink)] opacity-40">00</span>
+        <p className="display relative select-none text-[clamp(7rem,26vw,18rem)] leading-[0.8] tabular-nums" data-pre-fade="">
+          <span ref={ghost} className="text-[var(--color-ink)] opacity-15">00</span>
           <span ref={fill} className="absolute inset-0 text-[var(--color-deep)]" style={{ clipPath: "inset(100% 0 0 0)" }}>
             <span ref={count}>00</span>
           </span>

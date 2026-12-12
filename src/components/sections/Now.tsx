@@ -22,7 +22,7 @@ export function Now() {
     >
       <div className="hero-fallback absolute inset-0 -z-10" aria-hidden="true" />
 
-      <div className="wrap grid-12 relative pt-[clamp(5.5rem,13vh,9rem)]">
+      <div className="wrap grid-12 relative pt-[clamp(4.5rem,10svh,8.5rem)]">
         <div className="col-span-12 flex flex-col gap-3 md:col-span-5" data-hero-fade="">
           <p className="mono flex items-center gap-3">
             <span className="inline-block h-px w-8 bg-current opacity-60" />
@@ -37,7 +37,7 @@ export function Now() {
         </p>
       </div>
 
-      <div className="wrap relative flex flex-1 items-center pb-[18vh] md:pb-[14vh]">
+      <div className="wrap relative flex flex-1 items-center pb-[clamp(1.5rem,8svh,7.5rem)]">
         <div className="relative mx-auto">
           <HeroTitle />
           <Sticker className="-right-[2%] -top-[70%] sm:-top-[18%] md:-right-[6%]" size="clamp(4rem,9vw,8.5rem)" rotate={8} bob={6}>
@@ -52,7 +52,7 @@ export function Now() {
         </div>
       </div>
 
-      <div className="wrap relative pb-[clamp(3.25rem,6vw,6rem)] text-[var(--color-shell)]">
+      <div className="wrap relative pb-[clamp(3.75rem,calc(4.5vw+2rem),6.25rem)] text-[var(--color-shell)]">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between" data-hero-fade="">
           <div className="flex flex-col gap-3">
             <HeroReadout />

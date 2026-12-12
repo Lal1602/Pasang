@@ -245,6 +245,92 @@ export const quad = (ax: number, ay: number, bx: number, by: number, cx: number,
   return [u * u * ax + 2 * u * t * bx + t * t * cx, u * u * ay + 2 * u * t * by + t * t * cy] as const;
 };
 
+/** Version counter incremented whenever a creature sprite finishes loading. */
+let spriteVersion = 0;
+export const getSpriteVersion = () => spriteVersion;
+
+const spriteCache = new Map<string, HTMLImageElement>();
+
+/** Lazily loads a transparent PNG specimen sprite and caches it across mounts. */
+export function loadCreatureSprite(src: string): HTMLImageElement | null {
+  if (typeof window === "undefined") return null;
+  let img = spriteCache.get(src);
+  if (!img) {
+    img = new Image();
+    img.decoding = "async";
+    img.onload = () => {
+      spriteVersion++;
+    };
+    img.src = src;
+    spriteCache.set(src, img);
+  }
+  return img;
+}
+
+export const isSpriteReady = (img: HTMLImageElement | null): img is HTMLImageElement =>
+  Boolean(img && img.complete && img.naturalWidth > 0);
+
+/**
+ * Draws a horizontally-oriented creature sprite with subtle vertical wave deformation
+ * along its body/tail (`u = 0` at left edge … `1` at right edge).
+ */
+export function drawHorizontalWaveSprite(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  w: number,
+  h: number,
+  slices: number,
+  offsetY: (u: number) => number,
+) {
+  const sw = img.naturalWidth;
+  const sh = img.naturalHeight;
+  const srcStep = sw / slices;
+  const dstStep = w / slices;
+  // Tiny overlap prevents subpixel seams between adjacent strips under fractional DPR.
+  const overlap = 0.65;
+  for (let i = 0; i < slices; i++) {
+    const u = (i + 0.5) / slices;
+    const dy = offsetY(u);
+    const sx = i * srcStep;
+    const dx = i * dstStep;
+    const drawW = i < slices - 1 ? dstStep + overlap : dstStep;
+    const sliceW = i < slices - 1 ? Math.min(sw - sx, srcStep + (overlap / w) * sw) : sw - sx;
+    ctx.drawImage(img, sx, 0, sliceW, sh, dx, dy, drawW, h);
+  }
+}
+
+/**
+ * Draws a vertically-oriented creature sprite with horizontal current sway and vertical
+ * contraction (`u = 0` at top … `1` at bottom).
+ */
+export function drawVerticalSwaySprite(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  w: number,
+  h: number,
+  slices: number,
+  offsetX: (u: number) => number,
+  mapY: (u: number) => number,
+) {
+  const sw = img.naturalWidth;
+  const sh = img.naturalHeight;
+  const srcStep = sh / slices;
+  const overlap = 0.65;
+  for (let i = 0; i < slices; i++) {
+    const u0 = i / slices;
+    const u1 = (i + 1) / slices;
+    const um = (u0 + u1) * 0.5;
+    const dx = offsetX(um);
+    const y0 = mapY(u0);
+    const y1 = mapY(u1);
+    const sy = u0 * sh;
+    const dstH = Math.max(0.5, y1 - y0);
+    const drawH = i < slices - 1 ? dstH + overlap : dstH;
+    const sliceH = i < slices - 1 ? Math.min(sh - sy, srcStep + (overlap / h) * sh) : sh - sy;
+    ctx.drawImage(img, 0, sy, sw, sliceH, dx, y0, w, drawH);
+  }
+}
+
 /** A curved, tapered spine (tooth, fin ray, filament) from a base point along an angle. */
 export function spine(x: number, y: number, angle: number, len: number, bend: number, base: number) {
   const n = 5;

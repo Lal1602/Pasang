@@ -406,14 +406,16 @@ export function SnailfishSticker() {
 }
 
 export function MountainSticker() {
-  // Inverted: the summit points down, into the trench.
-  const shape = "M8 24 H112 L86 48 L74 42 L60 104 L46 54 L34 60 Z";
   return (
-    <Die shape={<path d={shape} />}>
-      <path d={shape} fill={C.deep} />
-      <path d="M8 24 H112 L98 36 H22 Z" fill={C.shell} opacity=".9" />
-      <path d="M60 104 L54 78" stroke={C.seaglass} strokeWidth="2.4" strokeLinecap="round" />
-    </Die>
+    // eslint-disable-next-line @next/next/no-img-element -- decorative die-cut sticker sized by wrapper
+    <img
+      src="/assets/stickers/mountain.png"
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      loading="lazy"
+      className="block h-auto w-full select-none [filter:drop-shadow(2px_3px_0_rgba(11,28,36,0.22))]"
+    />
   );
 }
 
@@ -440,27 +442,24 @@ export function SubSticker() {
 
 /** A tapered foam cup with a name written around its middle. */
 export function CupArt({ name, id }: { name: string; id: string }) {
-  const outline = "M24 22 H96 L86 108 Q85 114 79 114 H41 Q35 114 34 108 Z";
   return (
-    <Die viewBox="0 0 120 124" shape={<path d={outline} />} width={7}>
-      <path d={outline} fill="#FBF8F2" />
-      <path d="M22 18 H98 Q100 18 100 21 V25 Q100 27 98 27 H22 Q20 27 20 25 V21 Q20 18 22 18 Z" fill="#F1ECE2" stroke={C.ink} strokeOpacity=".18" strokeWidth="1.2" />
-      <g opacity=".14" fill={C.ink}>
-        <circle cx="46" cy="44" r="1.4" />
-        <circle cx="72" cy="38" r="1.2" />
-        <circle cx="62" cy="96" r="1.3" />
-        <circle cx="80" cy="82" r="1" />
-        <circle cx="42" cy="88" r="1.1" />
-      </g>
+    <svg viewBox="0 0 120 124" aria-hidden="true" focusable="false">
+      <image
+        href="/assets/stickers/foam-cup.png"
+        x="0"
+        y="0"
+        width="120"
+        height="124"
+        preserveAspectRatio="xMidYMid meet"
+      />
       <defs>
-        <path id={id} d="M30 70 Q60 78 90 70" />
+        <path id={id} d="M32 72 Q60 79 88 72" />
       </defs>
       <text fill={C.deep} fontSize="13" textAnchor="middle" style={{ fontFamily: "var(--font-display)", fontStyle: "italic" }}>
         <textPath href={`#${id}`} startOffset="50%">
           {name}
         </textPath>
       </text>
-      <path d="M40 52 q5-4 10 0 t10 0 10 0 10 0 10 0" fill="none" stroke={C.coral} strokeWidth="2" strokeLinecap="round" opacity=".7" />
-    </Die>
+    </svg>
   );
 }

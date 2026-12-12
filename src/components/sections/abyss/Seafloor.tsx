@@ -23,30 +23,29 @@ const SILT = (() => {
 
 function Xenophyophores() {
   return (
-    <svg viewBox="0 0 120 60" aria-hidden="true">
-      <g fill="rgba(156,197,191,0.08)" stroke="#9CC5BF" strokeOpacity="0.7" strokeWidth="1.3" strokeLinejoin="round">
-        <path d="M8 56 C4 40 14 28 26 30 C30 18 46 18 50 30 C60 26 66 40 60 56 Z" />
-        <path d="M58 56 C56 44 64 36 74 38 C78 28 92 30 94 40 C104 40 108 50 104 56 Z" />
-        <path d="M98 56 C97 50 101 46 106 47 C110 44 117 48 115 56 Z" />
-      </g>
-      <g stroke="#9CC5BF" strokeOpacity="0.45" strokeWidth="1.2" strokeLinecap="round">
-        <path d="M20 44 h2 M32 38 h2 M40 46 h2 M28 50 h2 M70 46 h2 M82 42 h2 M88 50 h2 M106 52 h1" />
-      </g>
-    </svg>
+    // eslint-disable-next-line @next/next/no-img-element -- decorative seafloor specimen sized by wrapper
+    <img
+      src="/assets/creatures/xenophyophore.png"
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      loading="lazy"
+      className="block h-auto w-full select-none"
+    />
   );
 }
 
 function Amphipod() {
   return (
-    <svg viewBox="0 0 60 30" aria-hidden="true">
-      <g fill="none" stroke="#CFE6DF" strokeOpacity="0.75" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M6 20 C10 8 30 4 46 10 C52 12 56 16 54 20 C44 22 20 24 6 20 Z" fill="rgba(207,230,223,0.08)" />
-        <path d="M16 10 L18 21 M24 8 L25 22 M32 7 L32 22 M40 8 L39 21" strokeOpacity="0.4" />
-        <path d="M14 21 l-3 6 M22 22 l-2 6 M30 22 v6 M38 21 l2 6" />
-        <path d="M52 12 q8 -6 7 -10 M53 14 q9 -2 7 -8" />
-      </g>
-      <circle cx="49" cy="14" r="1.3" fill="#CFE6DF" />
-    </svg>
+    // eslint-disable-next-line @next/next/no-img-element -- decorative seafloor specimen sized by wrapper
+    <img
+      src="/assets/creatures/amphipod.png"
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      loading="lazy"
+      className="block h-auto w-full select-none"
+    />
   );
 }
 

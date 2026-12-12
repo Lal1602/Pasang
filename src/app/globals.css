@@ -302,11 +302,26 @@ html[data-menu] .cursor { color: var(--color-ink); }
 }
 .cursor[data-state="label"] .cursor-lens-words { animation-play-state: running; }
 
-/* Midnight: the lantern is the cursor, so the drop becomes its ember. */
+/* Midnight: the lantern is the cursor, so the drop becomes a living warm dive-lamp ember. */
 .cursor[data-state="ember"] .cursor-dot-core {
-  background: var(--color-sun);
-  box-shadow: 0 0 10px 3px rgba(233, 185, 73, 0.38);
-  transform: scale(1.15);
+  background: radial-gradient(circle, #fff8e6 0%, #f3c667 55%, #d98c40 100%);
+  box-shadow:
+    0 0 8px 2px rgba(255, 232, 174, 0.72),
+    0 0 22px 6px rgba(233, 185, 73, 0.34),
+    0 0 42px 12px rgba(132, 200, 206, 0.14);
+  transform: scale(1.22);
+  animation: ember-breath 3.4s ease-in-out infinite alternate;
+}
+.cursor[data-state="ember"][data-pressed] .cursor-dot-core {
+  transform: scale(1.65);
+  box-shadow:
+    0 0 12px 4px rgba(255, 240, 196, 0.92),
+    0 0 32px 10px rgba(233, 185, 73, 0.52),
+    0 0 60px 18px rgba(132, 206, 212, 0.24);
+}
+@keyframes ember-breath {
+  from { opacity: 0.88; }
+  to { opacity: 1; }
 }
 
 /* A short caption for big interactive areas (walk, ripple, read, lantern). */
@@ -349,7 +364,7 @@ html[data-menu] .cursor { color: var(--color-ink); }
 
 .hero-title,
 .hero-ghost {
-  font-size: clamp(5.5rem, 25vw, 30rem);
+  font-size: clamp(5.5rem, min(25vw, 39svh), 30rem);
   line-height: 0.8;
   letter-spacing: -0.045em;
   font-weight: 320;
@@ -374,6 +389,7 @@ html[data-gl] .hero-ghost { display: none; }
   transition: opacity 1s var(--ease-tide);
 }
 html[data-gl] .hero-fallback { opacity: 0; }
+html[data-gl]:not([data-intro]) .hero-fallback { transition: none; }
 
 .buoy { animation: bob 3.2s ease-in-out infinite alternate; }
 
@@ -477,10 +493,18 @@ html[data-pointer="fine"] .sticker:hover .sticker-shadow { transform: translate(
   opacity: 0;
 }
 
-.dive-bubble {
-  border: 1.5px solid rgba(247, 241, 232, 0.7);
-  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.04) 60%);
+.dive-float {
+  animation: dive-buoyancy 6.5s ease-in-out infinite alternate;
   will-change: transform;
+}
+.dive-word {
+  text-shadow:
+    0 2px 32px rgba(9, 40, 48, 0.35),
+    0 0 48px rgba(176, 232, 224, 0.16);
+}
+@keyframes dive-buoyancy {
+  from { transform: translate3d(0, -5px, 0) rotate(-0.45deg); }
+  to { transform: translate3d(0, 6px, 0) rotate(0.45deg); }
 }
 
 /* overflow: clip keeps sticky children working (hidden would make a scroll container). */
@@ -714,28 +738,36 @@ html[data-pointer="fine"] .sticker:hover .sticker-shadow { transform: translate(
   background: radial-gradient(
     circle closest-side,
     rgba(11, 28, 36, 0) 0%,
-    rgba(11, 28, 36, 0) 5%,
-    rgba(11, 28, 36, 0.72) 9.5%,
-    rgba(11, 28, 36, 0.96) 13%,
-    #0b1c24 17%
+    rgba(11, 28, 36, 0) 6.2%,
+    rgba(11, 28, 36, 0.34) 9.2%,
+    rgba(11, 28, 36, 0.72) 12.5%,
+    rgba(11, 28, 36, 0.93) 16%,
+    #0b1c24 20.5%
   );
   will-change: transform;
 }
 
-/* The lamp's own warmth, a separate layer so it can fade out near the zone's edges. */
+/* The dive lamp's volumetric scatter: warm tungsten core fading into cool abyssal teal water scatter. */
 .lantern-warm {
-  width: 36vmax;
-  height: 36vmax;
-  background: radial-gradient(circle closest-side, rgba(233, 185, 73, 0.075), rgba(233, 185, 73, 0.03) 45%, rgba(233, 185, 73, 0));
+  width: 52vmax;
+  height: 52vmax;
+  background: radial-gradient(
+    circle closest-side,
+    rgba(255, 232, 178, 0.14) 0%,
+    rgba(233, 185, 73, 0.085) 20%,
+    rgba(138, 198, 202, 0.052) 46%,
+    rgba(64, 134, 152, 0.024) 72%,
+    rgba(11, 28, 36, 0) 100%
+  );
   will-change: transform, opacity;
 }
 
 /* Fig. 3: the field the lantern searches. */
 .deep-field { padding-block: clamp(3rem, 9vh, 6rem) clamp(1rem, 3vh, 2rem); color: #cfe6df; }
-.deep-row { min-height: clamp(16rem, 32vh, 24rem); align-items: center; row-gap: 2.5rem; padding-block: 2rem; }
+.deep-row { min-height: clamp(18rem, 36vh, 27rem); align-items: center; row-gap: 2.5rem; padding-block: clamp(2rem, 4.5vh, 3.5rem); }
 @media (max-width: 767px) { .deep-row { padding-right: 3rem; } }
-/* Plate captions: figure number, Latin name, common name, a line of note. */
-.plate-cap { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.9rem; max-width: 19.5rem; color: #cfe6df; }
+/* Plate captions: figure number, Latin name, common name, note, and scientific telemetry. */
+.plate-cap { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.9rem; max-width: 22rem; color: #cfe6df; }
 .plate-cap-right { grid-template-columns: minmax(0, 1fr) auto; text-align: right; }
 .plate-cap-right .plate-fig { order: 2; }
 .plate-fig {
@@ -748,9 +780,34 @@ html[data-pointer="fine"] .sticker:hover .sticker-shadow { transform: translate(
   opacity: 0.7;
 }
 .plate-text { display: flex; flex-direction: column; gap: 0.15rem; }
-.plate-latin { font-family: var(--font-display); font-style: italic; font-weight: 340; font-size: 1.22rem; line-height: 1.15; letter-spacing: -0.01em; }
+.plate-latin { font-family: var(--font-display); font-style: italic; font-weight: 340; font-size: 1.24rem; line-height: 1.15; letter-spacing: -0.01em; }
 .plate-name { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.6; }
 .plate-note { margin-top: 0.35rem; font-size: 0.85rem; line-height: 1.45; opacity: 0.78; }
+.plate-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid rgba(207, 230, 223, 0.14);
+  font-size: 0.58rem;
+  letter-spacing: 0.09em;
+  opacity: 0.68;
+}
+
+.spectrum-bar {
+  background: linear-gradient(
+    to right,
+    rgba(96, 108, 224, 0.55) 0%,
+    rgba(110, 198, 240, 0.72) 23%,
+    rgba(154, 232, 220, 0.72) 32%,
+    rgba(116, 186, 138, 0.45) 48%,
+    rgba(222, 168, 134, 0.42) 66%,
+    rgba(219, 92, 72, 0.62) 95%,
+    rgba(154, 42, 36, 0.4) 100%
+  );
+}
 
 .atolla-hit {
   position: absolute;
@@ -1029,7 +1086,7 @@ html:not([data-custom-cursor])[data-sounding-drag] .sounding-hit { cursor: grabb
 }
 
 /* Off-screen zones keep their CSS animations parked (set by Experience). */
-.zone:not([data-inview]) :is(.sticker-inner, .speck, .foam-line, .spin-slow, .buoy, .tide-pool-light, .colour-shaft, .colour-fish-bob, .echo-ping, .tide-lap, .tide-glint) {
+.zone:not([data-inview]) :is(.sticker-inner, .speck, .foam-line, .spin-slow, .buoy, .tide-pool-light, .colour-shaft, .colour-fish-bob, .echo-ping, .tide-lap, .tide-glint, .dive-float) {
   animation-play-state: paused;
 }
 
@@ -1042,7 +1099,7 @@ html:not([data-custom-cursor])[data-sounding-drag] .sounding-hit { cursor: grabb
     transition-duration: 0.001ms !important;
   }
 }
-html[data-motion="reduce"] :is(.cursor-lens-words, .spin-slow, .foam-line, .sticker > .sticker-inner, .buoy, .tide-pool-light, .speck, .colour-shaft, .colour-fish-bob, .echo-ping, .tide-lap, .tide-glint) {
+html[data-motion="reduce"] :is(.cursor-lens-words, .cursor[data-state="ember"] .cursor-dot-core, .spin-slow, .foam-line, .sticker > .sticker-inner, .buoy, .tide-pool-light, .speck, .colour-shaft, .colour-fish-bob, .echo-ping, .tide-lap, .tide-glint, .dive-float) {
   animation: none !important;
 }
 html[data-motion="reduce"] .speck { opacity: 0.35; }

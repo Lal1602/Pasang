@@ -8,6 +8,7 @@ import {
   MAX_DEPTH,
   ONE_PERCENT,
   bandLeft,
+  depthColorMatrix,
   depthToY,
   lightLeft,
   seenAt,
@@ -52,49 +53,23 @@ const formatLight = (m: number) => {
 };
 
 /** A reef fish painted in the colours the experiment is about: red, yellow, blue, white. */
-function Specimen() {
-  const silhouette = (
-    <>
-      <path d="M50 63 L14 34 Q25 63 14 92 Z" />
-      <path d="M74 31 Q96 2 134 25 Q106 25 90 34 Z" />
-      <path d="M92 96 Q102 118 122 99 Z" />
-      <path d="M160 65 C160 37 128 22 98 24 C72 26 52 43 46 63 C52 83 72 100 98 102 C128 104 160 93 160 65 Z" />
-    </>
-  );
+function Specimen({ matrixRef }: { matrixRef: RefObject<SVGFEColorMatrixElement | null> }) {
   return (
     <svg viewBox="0 0 200 126" aria-hidden="true">
       <defs>
-        <clipPath id="specimen-body">
-          <path d="M160 65 C160 37 128 22 98 24 C72 26 52 43 46 63 C52 83 72 100 98 102 C128 104 160 93 160 65 Z" />
-        </clipPath>
+        <filter id="colour-depth-specimen-filter" colorInterpolationFilters="sRGB" x="-10%" y="-10%" width="120%" height="120%">
+          <feColorMatrix ref={matrixRef} type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0" />
+        </filter>
       </defs>
-      <g transform="translate(3 4)" fill="rgba(6,14,19,0.32)" stroke="rgba(6,14,19,0.32)" strokeWidth="11" strokeLinejoin="round">
-        {silhouette}
-      </g>
-      <g fill="var(--c-rim)" stroke="var(--c-rim)" strokeWidth="11" strokeLinejoin="round">
-        {silhouette}
-      </g>
-      <g fill="var(--c-fin)">
-        <path d="M50 63 L14 34 Q25 63 14 92 Z" />
-        <path d="M74 31 Q96 2 134 25 Q106 25 90 34 Z" />
-        <path d="M92 96 Q102 118 122 99 Z" />
-      </g>
-      <g fill="none" stroke="rgba(6,14,19,0.22)" strokeWidth="1.6" strokeLinecap="round">
-        <path d="M22 46 L44 62 M20 63 H44 M22 80 L44 64" />
-        <path d="M92 31 L102 12 M104 28 L114 10 M116 26 L124 15" />
-      </g>
-      <path
-        d="M160 65 C160 37 128 22 98 24 C72 26 52 43 46 63 C52 83 72 100 98 102 C128 104 160 93 160 65 Z"
-        fill="var(--c-body)"
+      <image
+        href="/assets/creatures/reef-fish.png"
+        x="0"
+        y="0"
+        width="200"
+        height="126"
+        preserveAspectRatio="xMidYMid meet"
+        filter="url(#colour-depth-specimen-filter)"
       />
-      <g clipPath="url(#specimen-body)">
-        <path d="M108 20 C100 44 100 84 108 106 L121 106 C113 84 113 44 121 20 Z" fill="var(--c-stripe)" />
-        <path d="M60 84 C82 100 124 104 156 82 C138 96 102 101 78 94 Z" fill="var(--c-rim)" opacity="0.5" />
-      </g>
-      <path d="M98 40 Q90 64 98 88" fill="none" stroke="rgba(6,14,19,0.3)" strokeWidth="2" strokeLinecap="round" />
-      <circle cx="139" cy="55" r="9.5" fill="var(--c-rim)" />
-      <circle cx="140" cy="55" r="5.8" fill="#0B1C24" />
-      <circle cx="142" cy="52.6" r="1.8" fill="#F7F1E8" />
     </svg>
   );
 }
@@ -114,6 +89,7 @@ export function ColourDepth() {
   const row = useRef<HTMLDivElement>(null);
   const fish = useRef<HTMLDivElement>(null);
   const glow = useRef<HTMLDivElement>(null);
+  const matrix = useRef<SVGFEColorMatrixElement>(null);
   const [near, setNear] = useState(false);
 
   useEffect(() => {
@@ -173,6 +149,7 @@ export function ColourDepth() {
         f.style.setProperty(`--c-${part}`, toCss(c));
         if (part === "body") hex = toHex(c);
       }
+      matrix.current?.setAttribute("values", depthColorMatrix(m, lamp));
       for (let i = 0; i < words.length; i++) words[i].style.opacity = bandLeft(i, m).toFixed(3);
       g.style.opacity = lamp.toFixed(3);
 
@@ -327,7 +304,7 @@ export function ColourDepth() {
             <span className="mono opacity-70">{copy.hint} ↓</span>
           </div>
           <div ref={scale} className="absolute inset-x-0 bottom-12 top-16">
-            {near && <PlateContents rowRef={row} fishRef={fish} glowRef={glow} surfaceHex={surfaceHex} />}
+            {near && <PlateContents rowRef={row} fishRef={fish} glowRef={glow} matrixRef={matrix} surfaceHex={surfaceHex} />}
           </div>
         </div>
         <figcaption className="mono mt-4 max-w-[34rem] opacity-60">{copy.scale}</figcaption>
@@ -341,11 +318,13 @@ function PlateContents({
   rowRef,
   fishRef,
   glowRef,
+  matrixRef,
   surfaceHex,
 }: {
   rowRef: RefObject<HTMLDivElement | null>;
   fishRef: RefObject<HTMLDivElement | null>;
   glowRef: RefObject<HTMLDivElement | null>;
+  matrixRef: RefObject<SVGFEColorMatrixElement | null>;
   surfaceHex: string;
 }) {
   return (
@@ -410,7 +389,7 @@ function PlateContents({
         >
           <div ref={glowRef} className="colour-glow pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[280%] -translate-x-1/2 -translate-y-1/2 rounded-full" />
           <div className="colour-fish-bob relative">
-            <Specimen />
+            <Specimen matrixRef={matrixRef} />
           </div>
         </div>
       </div>

@@ -94,6 +94,7 @@ export const dive = {
   breath: "Hold your breath.",
   under: "Selam",
   underEn: "— and under.",
+  telemetry: "Surface crossed · 5 m · 1.5 atm",
 };
 
 export const sunlight = {
@@ -175,8 +176,17 @@ export const midnight = {
   /** Fig. 3: in the dark you only see the animals' own lights; the lantern shows who they are. */
   guide: {
     kicker: "Fig. 3 — Who's there?",
-    note: "Everything that glows down here is alive. Hold your lantern over a light to see who is making it.",
-    angler: { fig: "3a", latin: "Melanocetus johnsonii", name: "Deep-sea anglerfish", note: "Her lure glows with bacteria that live inside it." },
+    note: "Everything that glows down here is alive. Hold your lantern over a light to log who is making it — or press and hold open water to focus the beam.",
+    angler: {
+      fig: "3a",
+      latin: "Melanocetus johnsonii",
+      name: "Deep-sea anglerfish",
+      note: "Her lure glows with bacteria that live inside it.",
+      depth: "1,000–3,000 m",
+      length: "~18 cm",
+      nm: "470 nm",
+      glow: "#9EE8DC",
+    },
     atolla: {
       fig: "3b",
       latin: "Atolla wyvillei",
@@ -184,15 +194,90 @@ export const midnight = {
       note: "Attacked, it spins a wheel of blue light — an alarm that can bring something bigger to eat the attacker.",
       action: "Startle",
       label: "Startle the Atolla jellyfish",
+      prompt: "Brush or tap the bell to trigger alarm",
+      depth: "1,000–4,000 m",
+      length: "Ø ~15 cm",
+      nm: "475 nm",
+      glow: "#8AC4F8",
+    },
+    gulper: {
+      fig: "3c",
+      latin: "Eurypharynx pelecanoides",
+      name: "Gulper eel",
+      note: "The tip of its tail glows pink. Maybe a lure — nobody is quite sure.",
+      depth: "1,200–3,000 m",
+      length: "~75 cm",
+      nm: "~600 nm",
+      glow: "#E8A2B6",
     },
     loosejaw: {
       fig: "3d",
       latin: "Malacosteus niger",
       name: "Stoplight loosejaw",
       note: "One of the few fishes that make red light. Most eyes down here can't see red, so it hunts by a lamp only it can see.",
+      depth: "1,000–3,800 m",
+      length: "~24 cm",
+      nm: "705 nm",
+      glow: "#DB5C48",
     },
-    gulper: { fig: "3c", latin: "Eurypharynx pelecanoides", name: "Gulper eel", note: "The tip of its tail glows pink. Maybe a lure — nobody is quite sure." },
-    siphonophore: { fig: "3e", latin: "Siphonophorae", rank: true, name: "Siphonophore", note: "A colony of tiny animals living as one long string." },
+    siphonophore: {
+      fig: "3e",
+      latin: "Siphonophorae",
+      rank: true,
+      name: "Siphonophore",
+      note: "A colony of tiny animals living as one long string.",
+      depth: "1,000–3,600 m",
+      length: "up to 40 m",
+      nm: "480 nm",
+      glow: "#AEE2EE",
+    },
+  },
+  /** Oceanographic plate marginalia & micro-diagrams for Fig. 3. */
+  plate: {
+    logTitle: "Field log · Specimens",
+    logEmpty: "Sweep your lantern over each light",
+    logDone: "All five specimens logged",
+    unidentified: "Unidentified light",
+    datum: [
+      { m: "1,500 m", temp: "3.8 °C", atm: "150 atm", pct: 12 },
+      { m: "2,000 m", temp: "2.9 °C", atm: "200 atm", pct: 32 },
+      { m: "2,500 m", temp: "2.2 °C", atm: "250 atm", pct: 52 },
+      { m: "3,000 m", temp: "1.8 °C", atm: "300 atm", pct: 72 },
+      { m: "3,500 m", temp: "1.5 °C", atm: "350 atm", pct: 90 },
+    ],
+    notes: [
+      {
+        code: "Note 3.1",
+        title: "Cold chemical light",
+        body: "Roughly 76% of deep-sea animals observed down to 4,000 m make their own light — mixing luciferin and oxygen in a reaction that loses almost no energy to heat.",
+      },
+      {
+        code: "Note 3.2",
+        title: "Nowhere to hide",
+        body: "In open black water with no rocks or kelp, defence becomes theatre: blinding flashes, glowing decoy clouds, and alarms meant to summon a bigger predator.",
+      },
+      {
+        code: "Note 3.3",
+        title: "Colonial drift",
+        body: "Siphonophores are not single animals but chains of hundreds of linked zooids — some pump water, some trail stinging filaments, others digest.",
+      },
+    ],
+    spectrum: {
+      kicker: "Fig. 3i — Emission spectrum",
+      title: "Why almost everything glows blue.",
+      body: "Blue wavelengths (~470–490 nm) travel farthest through clear seawater, so deep-sea eyes evolved to see blue alone. Malacosteus niger breaks the rule at 705 nm — a private sniper scope.",
+      window: "Blue-cyan window · 470–490 nm",
+      privateBand: "Far-red · 705 nm",
+    },
+    conditions: {
+      kicker: "Fig. 3ii — Bathypelagic ledger",
+      rows: [
+        { k: "Sunlight", v: "0.000%" },
+        { k: "Water temp", v: "1.5 – 4.0 °C" },
+        { k: "Bioluminescent", v: "~76% of taxa" },
+        { k: "Primary food", v: "Marine snow" },
+      ],
+    },
   },
 };
 

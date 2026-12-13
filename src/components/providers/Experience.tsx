@@ -8,6 +8,7 @@ import { setSoundEnvironment } from "@/lib/audio";
 import { depth, measureDepth, surfaceAt, updateDepth } from "@/lib/depth";
 import { env, initEnv } from "@/lib/env";
 import { lerp, smoothstep } from "@/lib/math";
+import { oceanState } from "@/lib/ocean-state";
 import { installPointer } from "@/lib/pointer";
 import { lenisRef, scroll } from "@/lib/scroll";
 import { getSky } from "@/lib/sky-store";
@@ -53,7 +54,8 @@ export function Experience() {
         surface = s;
         root.dataset.surface = s;
       }
-      setSoundEnvironment(depth.metres, getSky().tide.range);
+      const snap = getSky();
+      setSoundEnvironment(depth.metres, snap.tide.range, snap.sky.daylight, oceanState.windGust);
     });
 
     // Zones hydrate in their own Suspense boundaries, so this can mark a zone

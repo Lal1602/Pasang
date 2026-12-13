@@ -33,10 +33,10 @@
 }
 
 /* Before JS: hero colours from the visitor's hour, set by the inline script in <head>. */
-:root[data-daypart="night"] { --sky-ink: var(--color-shell); --fallback-top: #0f1b26; --fallback-bottom: #26384a; }
-:root[data-daypart="dawn"]  { --fallback-top: #7f98ae; --fallback-bottom: #f0cdb0; }
-:root[data-daypart="day"]   { --fallback-top: #93bfd2; --fallback-bottom: #f3ecdf; }
-:root[data-daypart="dusk"]  { --fallback-top: #c2a88f; --fallback-bottom: #f1c597; }
+:root[data-daypart="night"] { --sky-ink: var(--color-shell); --fallback-top: #040a16; --fallback-bottom: #10223a; }
+:root[data-daypart="dawn"]  { --fallback-top: #4e7095; --fallback-bottom: #f1c096; }
+:root[data-daypart="day"]   { --fallback-top: #4c85ac; --fallback-bottom: #e8dfce; }
+:root[data-daypart="dusk"]  { --sky-ink: var(--color-shell); --fallback-top: #1f2747; --fallback-bottom: #d97a55; }
 
 html {
   background: var(--color-abyss);
@@ -127,7 +127,7 @@ html[data-js]:not([data-intro]) .hero-title [data-ch] {
   transform: translateY(105%);
   animation: failsafe-transform 0.01s 6s forwards;
 }
-html[data-js]:not([data-intro]) [data-hero-fade] {
+html[data-js]:not([data-intro]) :is([data-hero-fade], [data-hero-artifact]) {
   opacity: 0;
   animation: failsafe-opacity 0.01s 6s forwards;
 }
@@ -369,7 +369,49 @@ html[data-menu] .cursor { color: var(--color-ink); }
   letter-spacing: -0.045em;
   font-weight: 320;
 }
-.hero-title { clip-path: inset(-40% -12% calc(100% - var(--cut, 100%)) -12%); }
+.hero-title {
+  clip-path: inset(-40% -12% calc(100% - var(--cut, 100%)) -12%);
+  text-shadow: 0 12px 42px rgba(4, 10, 22, 0.28);
+}
+#now[data-theme="dark"] .hero-title {
+  text-shadow:
+    0 10px 38px rgba(3, 8, 18, 0.56),
+    0 0 28px rgba(182, 212, 248, 0.14);
+}
+#now[data-theme="light"] .hero-title {
+  text-shadow: 0 6px 26px rgba(248, 244, 236, 0.28);
+}
+#now[data-theme="dark"] .hero-lede {
+  text-shadow: 0 2px 18px rgba(3, 8, 18, 0.52);
+}
+
+.hero-preset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: 0.625rem;
+  letter-spacing: 0.12em;
+  opacity: 0.82;
+}
+.hero-preset:hover {
+  opacity: 1;
+  border-color: color-mix(in srgb, currentColor 54%, transparent);
+  background: color-mix(in srgb, currentColor 13%, transparent);
+}
+.hero-preset.is-active {
+  opacity: 1;
+  border-color: color-mix(in srgb, currentColor 72%, transparent);
+  background: color-mix(in srgb, currentColor 18%, transparent);
+}
+.hero-preset-live.is-dirty {
+  opacity: 1;
+  border-color: color-mix(in srgb, var(--color-sun) 78%, transparent);
+  background: color-mix(in srgb, var(--color-sun) 18%, transparent);
+}
 .hero-ghost {
   color: var(--sky-ink);
   opacity: 0.26;

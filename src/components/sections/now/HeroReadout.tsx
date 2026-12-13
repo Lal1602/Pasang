@@ -53,3 +53,18 @@ export function HeroDate() {
     </span>
   );
 }
+
+/** Precision astronomical & tidal sub-line under the issue number (matches the Almanac series). */
+export function HeroAstroLine() {
+  const sky = useSky();
+  if (!sky) return <span className="opacity-60">SUN --° · COMPUTING SEA</span>;
+  const deg = sky.sky.sunDeg;
+  const sign = deg >= 0 ? "+" : "−";
+  const tideDir = sky.tide.rising ? "RISING TIDE" : "EBBING TIDE";
+  return (
+    <span className="tabular-nums">
+      SUN {sign}
+      {Math.abs(deg).toFixed(1)}° · {sky.sky.phaseLabel.toUpperCase()} · {tideDir}
+    </span>
+  );
+}

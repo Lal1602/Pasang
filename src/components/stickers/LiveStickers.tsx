@@ -4,20 +4,21 @@ import { litPath } from "@/lib/moon";
 import { formatClock, useSky } from "@/lib/sky-store";
 import { C, Die } from "./shapes";
 
-/** The moon as it actually is tonight. Server render shows a neutral crescent. */
+/** The moon as it actually is tonight — crisp almanac emblem matching the series. */
 export function MoonSticker() {
   const sky = useSky();
   const phase = sky?.moon.phase ?? 0.18;
   return (
-    <Die shape={<circle cx="60" cy="60" r="46" />}>
-      <circle cx="60" cy="60" r="40" fill={C.deep} />
+    <Die shape={<circle cx="60" cy="60" r="44" />} width={7.5}>
+      <circle cx="60" cy="60" r="40" fill="#0B1928" />
+      <circle cx="60" cy="60" r="39.2" fill="none" stroke="rgba(247,241,232,0.18)" strokeWidth="1" />
       <g transform="translate(60 60)">
-        <path d={litPath(phase, 40)} fill="#EFE5D2" />
+        <path d={litPath(phase, 39.5)} fill="#F2E9D8" />
       </g>
-      <g fill={C.ink} opacity=".08">
-        <circle cx="48" cy="46" r="6" />
-        <circle cx="72" cy="70" r="8" />
-        <circle cx="70" cy="40" r="4" />
+      <g fill={C.ink} opacity=".09">
+        <circle cx="48" cy="46" r="5.5" />
+        <circle cx="72" cy="70" r="7.5" />
+        <circle cx="70" cy="40" r="3.8" />
       </g>
     </Die>
   );

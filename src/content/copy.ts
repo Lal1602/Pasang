@@ -34,7 +34,7 @@ export const zones = [
 export const now = {
   eyebrow: "A living almanac of the sea",
   issue: "Nº 01",
-  lede: "This page follows your sky. The light, the moon and the tide you see here are worked out for your hour — so come back later, and the sea will have moved.",
+  lede: "This sea follows your hour — live light, drifting clouds, moonlit swells, and tide. Drag the celestial orb across the arc, stir the wind, or touch the water.",
   estimate: "Tide is a lunar estimate. Real coasts keep their own time.",
   scroll: "Scroll to dive",
 };

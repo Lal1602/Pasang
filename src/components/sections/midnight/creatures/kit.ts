@@ -1,4 +1,4 @@
-import { getPreloadedPasangAsset, loadAndDecodePasangAsset } from "@/lib/asset-preloader";
+import { getOrCreatePasangImage, loadAndDecodePasangAsset } from "@/lib/asset-preloader";
 import { seeded } from "@/lib/math";
 
 /**
@@ -252,27 +252,22 @@ export const getSpriteVersion = () => spriteVersion;
 
 const spriteCache = new Map<string, HTMLImageElement>();
 
-/** Reuses the splashscreen pre-decoded PNG specimen sprite (or lazily decodes it if called early). */
+/** Returns the shared preloaded PNG specimen sprite instance so creature references stay live. */
 export function loadCreatureSprite(src: string): HTMLImageElement | null {
   if (typeof window === "undefined") return null;
-  const preloaded = getPreloadedPasangAsset(src);
-  if (preloaded) {
-    spriteCache.set(src, preloaded);
-    return preloaded;
-  }
   let img = spriteCache.get(src);
   if (!img) {
-    img = new Image();
-    img.decoding = "async";
+    const shared = getOrCreatePasangImage(src);
+    if (!shared) return null;
+    img = shared;
     spriteCache.set(src, img);
     void loadAndDecodePasangAsset(src).then((decoded) => {
       if (decoded) {
-        spriteCache.set(src, decoded);
         spriteVersion++;
       }
     });
   }
-  return spriteCache.get(src) ?? img;
+  return img;
 }
 
 export const isSpriteReady = (img: HTMLImageElement | null): img is HTMLImageElement =>

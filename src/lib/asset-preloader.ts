@@ -40,6 +40,7 @@ export interface PasangPreloadSnapshot {
   done: boolean;
 }
 
+const imageInstances = new Map<string, HTMLImageElement>();
 const decodedCache = new Map<string, HTMLImageElement>();
 const inflight = new Map<string, Promise<HTMLImageElement | null>>();
 const listeners = new Set<(snap: PasangPreloadSnapshot) => void>();
@@ -80,7 +81,25 @@ function yieldFrame(): Promise<void> {
 }
 
 /**
- * Loads and decodes a single Pasang image asset once, caching the decoded HTMLImageElement.
+ * Returns the single shared HTMLImageElement instance for `src`, creating it and
+ * starting the network fetch immediately if it does not exist yet. Callers holding
+ * the returned reference (e.g. creature sprites) will see `complete && naturalWidth > 0`
+ * on the exact same instance as soon as the splashscreen finishes decoding it.
+ */
+export function getOrCreatePasangImage(src: string): HTMLImageElement | null {
+  if (typeof window === "undefined") return null;
+  let img = imageInstances.get(src);
+  if (!img) {
+    img = new window.Image();
+    img.decoding = "async";
+    img.src = src;
+    imageInstances.set(src, img);
+  }
+  return img;
+}
+
+/**
+ * Loads and decodes a single Pasang image asset once, caching the shared HTMLImageElement.
  * Protected by a 5.5 s timeout ceiling so slow/broken networks never trap the visitor.
  */
 export function loadAndDecodePasangAsset(src: string): Promise<HTMLImageElement | null> {
@@ -94,13 +113,11 @@ export function loadAndDecodePasangAsset(src: string): Promise<HTMLImageElement 
   if (pending) return pending;
 
   const task = new Promise<HTMLImageElement | null>((resolve) => {
-    if (typeof window === "undefined") {
+    const img = getOrCreatePasangImage(src);
+    if (!img) {
       resolve(null);
       return;
     }
-
-    const img = new window.Image();
-    img.decoding = "async";
 
     let settled = false;
     const finish = (ok: boolean) => {
@@ -116,7 +133,7 @@ export function loadAndDecodePasangAsset(src: string): Promise<HTMLImageElement 
 
     const timer = window.setTimeout(() => finish(false), 5500);
 
-    img.onload = () => {
+    const decodeAndFinish = () => {
       if (typeof img.decode === "function") {
         img
           .decode()
@@ -126,8 +143,18 @@ export function loadAndDecodePasangAsset(src: string): Promise<HTMLImageElement 
         finish(true);
       }
     };
-    img.onerror = () => finish(false);
-    img.src = src;
+
+    if (img.complete) {
+      if (img.naturalWidth > 0) {
+        decodeAndFinish();
+      } else {
+        finish(false);
+      }
+      return;
+    }
+
+    img.addEventListener("load", decodeAndFinish, { once: true });
+    img.addEventListener("error", () => finish(false), { once: true });
   });
 
   inflight.set(src, task);

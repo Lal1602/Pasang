@@ -1,240 +1,237 @@
-# Pasang — a living almanac of the sea
+# Nº 01 · Pasang — A Living Almanac of the Sea
 
-> **Scroll = menyelam.** Dari permukaan laut hingga Challenger Deep (10.935 m), dengan langit yang mengikuti jam lokalmu, fase bulan yang dihitung, dan pasang yang hidup.
+> **Scroll downward to dive — `0 m → −10,935 m`.** An interactive vertical descent from the sunlit surface to Challenger Deep, powered by real-time local sky light, astronomical lunar phases, M2 tidal estimates, Beer–Lambert wavelength attenuation, Verlet deep-sea physics, and a single-context WebGL ocean.
+>
+> Volume one of the **Living Almanacs · Planet Cross-Section** trilogy (**`Nº 01 Pasang`** · `Nº 02 Langit` · `Nº 03 Bara`).
 
-![Hero — permukaan laut](public/preview-hero.jpg)
+![Nº 01 · Pasang — 01 Sekarang Real-Time Sea Surface, Solar/Lunar Light, Tide Dial & Parallax Hero](./public/preview-hero.jpg)
 
 ---
 
-## Daftar Isi
+## Table of Contents
 
-- [Demo](#demo)
-- [Fitur](#fitur)
-- [Screenshot](#screenshot)
+- [Overview](#overview)
+- [Visual Showcase](#visual-showcase)
+- [Nine Oceanic Zones & Four Scientific Plates](#nine-oceanic-zones--four-scientific-plates)
+- [Role & Craft Scope](#role--craft-scope)
 - [Tech Stack](#tech-stack)
-- [Arsitektur](#arsitektur)
-- [Menjalankan Proyek](#menjalankan-proyek)
-- [Parameter QA](#parameter-qa)
-- [Aturan Performa](#aturan-performa)
-- [Catatan Fakta](#catatan-fakta)
-- [Struktur Direktori](#struktur-direktori)
+- [Architecture & Directory Structure](#architecture--directory-structure)
+- [Performance & Engineering Rules](#performance--engineering-rules)
+- [Running Locally](#running-locally)
+- [QA URL Parameters](#qa-url-parameters)
+- [Scientific Sources](#scientific-sources)
+- [License](#license)
 
 ---
 
-## Demo
+## Overview
 
-> *Coming soon — deploy link akan ditambahkan di sini.*
+**Pasang** pairs oceanography with restrained maritime editorial craft. Scrolling downward ergonomically dives the visitor across nine continuous zones — opening on a living sea surface computed for the visitor's local hour, lunar phase, and tidal stage, before stepping through lunar gravitational bulges, a procedural breaking surf shore with wet-sand footprints and an interactive tide pool, Beer–Lambert color absorption in the sunlight zone, a 24-hour WWII "false bottom" sonar echogram, cursor-lantern bioluminescence in pitch darkness, and a measured hydrographic abyss plunging past Mount Everest inverted down to Challenger Deep (`10,935 m`).
 
 ---
 
-## Fitur
+## Visual Showcase
 
-### 🌊 Now — Permukaan
-- **Langit real-time**: warna langit (gradien top → horizon → air) dihitung dari jam lokal pengunjung menggunakan palette 24 titik dengan interpolasi smooth.
-- **Fase bulan**: dihitung secara astronomikal dari timestamp — posisi matahari dan bulan, iluminasi, nama fase.
-- **Pasang lunar**: estimasi tinggi pasang dari siklus M2 principal — spring tide saat purnama/bulan baru, neap saat kuartal. Bukan prediksi navigasi, tapi akurat untuk keperluan ilustrasi.
-- **Dial waktu**: seret untuk melihat langit/laut di jam mana saja (awan siang, bintang & bintang jatuh malam). Keyboard: ← → per menit, Shift per jam, Home = kembali ke sekarang.
+### Subsurface Plates — Sunlight, Midnight & Abyssal Hydrography
 
-### 🫧 Pull — Tarikan Pasang
-- Seret bulan mengelilingi Bumi — pasang purnama vs perbani divisualisasikan secara interaktif, menjelaskan *mengapa* ada dua air pasang per hari.
+| `05 · Zona Cahaya` — Fig. 1 Wavelength Absorption (`0–200 m`) | `07 · Zona Tengah Malam` — Fig. 3 Cursor-Lantern Bioluminescence (`1,000–4,000 m`) |
+|---|---|
+| ![05 Zona Cahaya — Sunlight Zone](./public/preview-sunlight.jpg) | ![07 Zona Tengah Malam — Midnight Zone](./public/preview-midnight.jpg) |
 
-### 🏖️ Shore — Pantai
-- Pantai dilihat dari udara sebagai satu badan air dengan gradien kedalaman (toska dalam → turkuois → bening di atas pasir, kaustik di bagian dangkal).
-- Ombak pecah secara prosedural: alun dari laut lepas mendangkal, air naik dengan tepi berenda dan kaustik, surut meninggalkan buih dan pasir basah yang mengering.
-- **Garis air mengikuti pasang** — saat pasang tinggi, air dangkal membanjiri pantai sampai dekat kolam pasang.
-- Tombol **"Watch a day of tides"**: 24 jam 50 menit pasang diputar dalam ~28 detik.
-- **Jejak kaki** di pasir terhapus tepat di tempat air menyentuh.
-- **Kolam pasang** interaktif: stiker bisa dilempar ke kolam, ketuk untuk catatan.
-- **Gelas styrofoam**: tulis namamu — gelas ikut menyelam di pojok kanan bawah, mengecil oleh tekanan, dan kembali sebagai suvenir di bagian akhir.
+### `08 · Abisal` — Fig. 4 Measured Hydrographic Plate (`4,000–10,935 m`)
 
-### 💡 Sunlight Zone — Fig. 1 "Where the colours go" (0–200 m)
+![08 Abisal — Hydrographic Pressure Plate](./public/preview-abyss.jpg)
 
-![Sunlight Zone](public/preview-sunlight.jpg)
+---
 
-- Ikan merah tenggelam mengikuti scroll (atau diseret) melewati lima berkas cahaya.
-- Warnanya dihitung per kedalaman dari laju serapan tiap panjang gelombang: merah hilang pertama, biru paling dalam — ikan merah tampak hitam di ~100 m.
-- Ketuk ikan = lampu kapal selam (warna asli kembali sebentar).
-- Kawanan ikan hidup di "air", bukan di layar: ikut tergulir bersama halaman tetapi berenang di jalurnya sendiri.
-- **Penanda kedalaman**: batas selam rekreasi (40 m), rekor scuba (332 m), paus paruh Cuvier (2.992 m), Titanic (3.784 m) — masing-masing tepat di kedalamannya.
+## Nine Oceanic Zones & Four Scientific Plates
 
-### 🌑 Twilight Zone — Fig. 2 "The false bottom" (200–1.000 m)
-- Echogram sonar 24 jam yang naik saat senja dan turun saat fajar sesuai jam pengunjung — visualisasi *Deep Scattering Layer*, "dasar laut palsu" yang mengecoh sonar sejak Perang Dunia II.
-- Arahkan/seret di sepanjang trek echogram untuk membaca datanya.
+### `01 · Sekarang` / Now (`0 m`)
+- **Real-Time Local Sky & WebGL Ocean (OGL):** A 24-stop interpolated sky palette, animated sunlit/moonlit water surface, celestial astrolabe, atmospheric canvas, and multi-plane hero parallax rig driven by the visitor's local clock.
+- **Astronomical Moon & M2 Lunar Tide:** Real-time lunar phase, illumination, and principal M2 tidal height estimate (spring tide at new/full moon, neap at quarters).
+- **Interactive Time Dial & Presets:** Drag the celestial dial (`← →` by minute, `Shift` by hour, `Home` to return to now) or switch presets to watch dawn, midday, dusk, and starlit night glide across the sea; fling throwable GSAP inertia stickers.
 
-### 🔦 Midnight Zone — Fig. 3 "Who's there?" (1.000–4.000 m)
+### `02 · Tarikan` / The Pull (`0 m`)
+- Interactive **lunar orbit instrument**: drag the moon around Earth to compare spring tides and neap tides directly and visualize why coastal seas experience two high tides each day.
 
-![Midnight Zone](public/preview-midnight.jpg)
+### `03 · Pantai` / Shore (`0 m`)
+- **Aerial Procedural Surf:** Continuous depth-graded shoreline (deep teal → turquoise → clear water over sand with shallow caustics), breaking waves, foaming swash, and receding water leaving darkening wet sand that dries back out.
+- **Live Tidal Shoreline & 24h Time-Lapse:** The waterline shifts with the active tide height; trigger **"Watch a day of tides"** to play `24h 50m` of tidal oscillation in ~28 seconds.
+- **Footprints, Tide Pool & Foam Cup Signing:** Walk footprints onto dry sand and watch incoming surf erase them where water reaches; toss and inspect six intertidal creatures inside the tide pool; sign a **styrofoam cup** that accompanies you down to `10,935 m`, shrinking under hydrostatic pressure before returning as a souvenir.
 
-- **Kursor = lentera** yang menyorot kegelapan total.
-- Lima hewan laut dalam hidup di canvas dengan simulasi fisika (rantai Verlet):
-  - *Atolla wyvillei* — lonceng merah tua berdenyut, sentuh untuk memicu "bioluminescent burglar alarm"
-  - **Gulper eel** — mulut kantong membuka-menutup, ekor bergelombang
-  - *Malacosteus niger* — berenang dengan sorot merah infranya
-  - **Anglerfish** — joran esca memantul dengan cahaya
-  - **Siphonophore** — melayang dan mengerut saat didekati
-- Label bergaya pelat ilmiah (3a–3e) dengan garis penunjuk yang mengikuti hewan.
-- Gerakan kursor meninggalkan **jejak plankton bercahaya**.
-- Dalam gelap total: hanya cahaya bioluminesen hewan yang terlihat.
+### `04 · Selam` / The Dive (`5 m`)
+- Submersion threshold (*"Hold your breath — Selam, and under."*), crossing `5 m · 1.5 atm` with layered subsurface dive atmosphere transitioning from sunlit air into open water.
 
-### 📐 Abyss — Fig. 4 "The weight of water" (4.000–10.935 m)
+### `05 · Zona Cahaya` / Sunlight (`0–200 m`) — *Fig. 1*
+- **Where the Colours Go:** Drag or scroll a red reef fish down across five light shafts as Beer–Lambert wavelength attenuation strips red first, then orange and yellow, leaving green and deep blue — turning the red fish black by `~100 m`. Tap the fish to switch on a submersible white lamp and reveal its true pigment.
+- **World-Space Fish School & Depth Landmarks:** Swimming schools advance along world coordinates beside true-depth markers — recreational scuba (`40 m`), deep scuba record (`332 m`), Cuvier's beaked whale (`2,992 m`), and RMS *Titanic* (`3,784 m`).
 
-![The Abyss](public/preview-abyss.jpg)
+### `06 · Zona Senja` / Twilight (`200–1,000 m`) — *Fig. 2*
+- **The False Bottom:** Interactive 24-hour sonar echogram illustrating **Diel Vertical Migration** (*Deep Scattering Layer*), rising at dusk and sinking at dawn to match the visitor's hour — the biological sound-scattering layer that fooled WWII sonar operators (`300–500 m` by day). Hover or scrub along the echogram to inspect live depth readings.
 
-- **Lembar ukur hidrografi** bergaya ilmiah: skala kedalaman 4.000–10.935 m.
-- Mount Everest ditampilkan terbalik pada garis sumbu untuk perbandingan skala.
-- Pita dimensi air di bawah puncak Everest terulur mengikuti scroll ("852 m below the summit" … "2.086 m" di dasar).
-- **Instrumen tekanan**: atm sebagai angka utama, kg/cm² yang ikut berubah, angka makin tebal dan rapat seiring kedalaman (32 langkah berat huruf).
-- Anotasi bergaris penunjuk: Zona Hadal (6.000 m), ikan terdalam tercatat (8.336 m), puncak Everest (8.849 m), Trieste 1960 (10.916 m), Challenger Deep (10.935 m).
+### `07 · Zona Tengah Malam` / Midnight (`1,000–4,000 m`) — *Fig. 3*
+- **Your Cursor Is the Only Light:** In total aphotic darkness, the pointer becomes a submersible lantern revealing five Verlet-simulated deep-sea organisms with live specimen callouts (`3a–3e`), field log notes, and glowing disturbed plankton trails:
+  - *Atolla wyvillei* — pulsing crimson crown jelly; disturb it to trigger its bioluminescent burglar alarm.
+  - **Gulper eel** — hinged pouch jaw with undulating ribbon tail.
+  - *Malacosteus niger* — dragonfish sweeping a private far-red beam.
+  - **Anglerfish** — bouncing luminous esca lure.
+  - **Siphonophore** — drifting colonial chain that recoils on approach.
 
-### ⚓ Chrome & Navigasi
-- **Tali duga (scrollbar)**: scrollbar bawaan browser diganti tali duga di tepi kanan. Pemberat timah turun seiring penyelaman, berayun saat scroll mulai/berhenti, bisa diseret. Tanda zonanya meniru tanda tali duga asli (kulit, kain belacu, bunting merah, serge). Tiap zona baru: *"By the mark · 200 m"*.
-- **Kursor tetes air**: titik tepat di pointer + cincin tipis yang memanjang ke arah gerak lalu memantul (tegangan permukaan). Di kontrol: cincin = lensa kaca dengan label aksi melingkar. Klik = riak.
-- **Gelas styrofoam**: perjalanan dari permukaan → dasar, mengecil oleh tekanan sesuai hukum fisika, kembali sebagai suvenir.
+### `08 · Abisal` / Abyss (`4,000–10,935 m`) — *Fig. 4*
+- **The Weight of Water:** Scientific hydrographic measurement plate spanning `4,000–10,935 m` with **Mount Everest (`8,849 m`) inverted** directly beside the depth axis and a scroll-extended dimension ribbon counting the remaining `2,086 m` of ocean beneath its submerged summit.
+- **Hydrostatic Pressure Instrument:** Live `atm` primary readout paired with `kg/cm²` (`atm × 1.0332`) whose variable-font weight thickens across 32 discrete steps with depth, alongside annotations for the Hadal Zone (`6,000 m`), deepest recorded fish (`8,336 m`), *Trieste* 1960 (`10,916 m`), and Challenger Deep (`10,935 m`) seafloor life (*xenophyophores* & *Hirondellea gigas*).
+
+### `09 · Kembali` / Return (`10,935 m → 0 m`)
+- Surface recovery with your compressed **styrofoam cup souvenir** (`CupSouvenir`), smooth return-to-surface controls, and editorial colophon.
+
+### Global Maritime Chrome & Audio
+- **Sounding-Line Scrollbar (`Sounding`):** Replaces the native scrollbar with a right-edge nautical lead line whose lead weight swings on scroll inertia, can be dragged directly, and carries traditional fathom marks (leather, calico, red bunting, serge) announcing each zone crossing (*"By the mark · 200 m"*).
+- **Surface-Tension Droplet Cursor (`Cursor`):** Fine-pointer droplet ring that stretches along motion velocity, snaps into a circular action lens over controls, and ripples on click.
+- **Depth Gauge (`DepthGauge`), Header (`Header`) & Ambient Audio (`audio.ts`):** Live depth/atmosphere readout and optional synthetic oceanic audio.
+
+---
+
+## Role & Craft Scope
+
+- **Role:** Creative Technologist, Front-End & WebGL Graphics Engineer, Art Direction & Motion Design
+- **Scope:** End-to-end concept, oceanographic modeling (lunar ephemeris, M2 tides, Beer–Lambert spectral attenuation, hydrostatic pressure, diel migration), custom OGL/GLSL ocean surface shaders, procedural surf & Verlet deep-sea creature simulation, GSAP + Lenis single-ticker choreography, custom nautical chrome (sounding line & surface-tension cursor), synthetic Web Audio, accessibility (`prefers-reduced-motion`, keyboard navigation), and Next.js 16 performance engineering.
 
 ---
 
 ## Tech Stack
 
-| Layer | Teknologi |
+| Layer | Technology |
 |---|---|
-| Framework | [Next.js 16](https://nextjs.org/) (App Router) |
-| UI | [React 19](https://react.dev/) + TypeScript |
-| Animasi | [GSAP 3](https://gsap.com/) + `@gsap/react` |
-| Scroll | [Lenis](https://lenis.darkroom.engineering/) + GSAP ScrollTrigger |
-| WebGL | [OGL](https://github.com/oframe/ogl) (satu konteks, shader kustom) |
-| Styling | [Tailwind CSS v4](https://tailwindcss.com/) |
-| Linting | ESLint (config Next.js) |
+| Framework | [Next.js 16.4.3](https://nextjs.org/) (App Router, Turbopack, `cacheComponents`, `partialPrefetching`) |
+| UI & Language | [React 19](https://react.dev/) + TypeScript 5 |
+| Motion & Scroll | [GSAP 3.15](https://gsap.com/) (`ScrollTrigger`, `Draggable`, `InertiaPlugin`) + [Lenis 1.3](https://lenis.darkroom.engineering/) |
+| WebGL Graphics | [OGL 1.0](https://github.com/oframe/ogl) — single WebGL context, custom GLSL ocean shaders |
+| Styling | [Tailwind CSS v4](https://tailwindcss.com/) + variable typography (`Fraunces`, `Hanken Grotesk`, `Geist Mono`) |
+| Audio | Native Web Audio API (synthetic ocean & deep-water ambience) |
+| Linting | ESLint 9 (`eslint-config-next`) |
 
 ---
 
-## Arsitektur
+## Architecture & Directory Structure
 
-```
-src/
-├── app/
-│   ├── layout.tsx          Root layout, metadata, preload hints
-│   ├── page.tsx            Urutan zona: Now → Pull → Shore → Dive →
-│   │                       Sunlight → Twilight → Midnight → Abyss → Return
-│   ├── globals.css         Design tokens, zona CSS, kursor, tali duga
-│   └── icon.svg
-│
-├── components/
-│   ├── chrome/             UI global — Header, Cursor, Sounding (tali duga),
-│   │                       DepthGauge, Preloader
-│   ├── gl/                 Ocean.tsx + shaders.ts — satu konteks WebGL (OGL)
-│   │                       dan OceanLayer untuk komposisi
-│   ├── canvas/             FishSchool · MarineSnow · Plankton — kanvas sticky
-│   │                       ber-koordinat dunia
-│   ├── sections/
-│   │   ├── now/            HeroReadout · HeroTitle · ScrollCue
-│   │   ├── pull/           Orbit (bulan interaktif)
-│   │   ├── shore/          Surf · Footprints · TideBands · TidePool
-│   │   ├── sunlight/       ColourDepth (ikan + berkas cahaya)
-│   │   ├── twilight/       Echogram · Migration
-│   │   ├── midnight/       Deep · Creatures · Lantern · Alarm
-│   │   │   └── creatures/  angler · atolla · gulper · loosejaw ·
-│   │   │                   siphonophore · kit (tipe shared)
-│   │   ├── abyss/          Plate · Measure · Pressure · Seafloor
-│   │   └── return/         ReturnActions
-│   ├── cup/                CupCompanion · CupSign · CupSouvenir
-│   ├── stickers/           Sticker · LiveStickers · shapes
-│   ├── providers/          Experience (Lenis + ST + depth signal)
-│   │                       MotionManager · StickerManager
-│   └── ui/                 ErodeText · Magnetic · TimeDial · WaveDivider · text
-│
-├── content/
-│   └── copy.ts             Semua teks (EN + nama zona), fakta NOAA
-│
-└── lib/
-    ├── moon.ts             Kalkulasi fase + posisi bulan (astronomikal)
-    ├── tide.ts             Estimasi tinggi pasang M2 dari siklus bulan
-    ├── sky.ts              Palette 24 titik → interpolasi warna langit/air
-    ├── sky-store.ts        Reactive store untuk state langit
-    ├── depth.ts            Sinyal kedalaman dari scroll position
-    ├── colour-depth.ts     Fungsi serapan warna per kedalaman (Beer–Lambert)
-    ├── surf.ts             Helpers untuk fisika ombak pantai
-    ├── tide-lapse.ts       Time-lapse 24 jam pasang
-    ├── ticker.ts           Satu requestAnimationFrame lewat gsap.ticker
-    ├── rect.ts             Cache getBoundingClientRect (tidak per frame)
-    ├── pointer.ts          Unified pointer state
-    ├── scroll.ts           Scroll utilities
-    ├── audio.ts            Web Audio (efek suara ambient)
-    ├── cup.ts              State & fisika gelas styrofoam
-    ├── deep.ts             Helpers zona tengah malam
-    ├── env.ts              Device tier detection (high/mid/low)
-    ├── hydrated.ts         SSR hydration guard
-    ├── intro.ts            Preloader logic
-    └── math.ts             lerp, smoothstep, mixRgb, hexToRgb, dll.
+```text
+Pasang/
+├── public/
+│   ├── preview-*.jpg            Showcase captures (hero, sunlight, midnight, abyss)
+│   └── assets/
+│       ├── hero/                Sky & sea-fog photographic plates (noon, dusk, night, sea-fog)
+│       ├── creatures/           Eight deep-sea & reef creature plates
+│       └── stickers/            Throwable buoy, foam-cup & mountain plates
+└── src/
+    ├── app/
+    │   ├── layout.tsx           Fonts (Fraunces, Hanken Grotesk, Geist Mono), metadata, zero-FOUC bootScript
+    │   ├── page.tsx             9-zone vertical composition with per-zone <Suspense> boundaries
+    │   ├── globals.css          Design tokens, zone palettes, droplet cursor & sounding-line styles
+    │   └── icon.svg
+    ├── components/
+    │   ├── gl/                  Ocean.tsx · OceanLayer.tsx · shaders.ts (single OGL WebGL context)
+    │   ├── canvas/              FishSchool.tsx · MarineSnow.tsx · Plankton.tsx (world-space sticky canvases)
+    │   ├── chrome/              Header · Cursor · Sounding · DepthGauge · Preloader
+    │   ├── cup/                 CupCompanion · CupSign · CupSouvenir
+    │   ├── stickers/            Sticker · LiveStickers · shapes
+    │   ├── providers/           Experience · MotionManager · StickerManager
+    │   ├── ui/                  ErodeText · Magnetic · TimeDial · WaveDivider · text
+    │   └── sections/
+    │       ├── Now.tsx          now/CelestialAstrolabe · HeroAtmosphereCanvas · HeroParallaxRig · HeroReadout · HeroTimePresets · HeroTitle · ScrollCue
+    │       ├── Pull.tsx         pull/Orbit
+    │       ├── Shore.tsx        shore/Surf · Footprints · TideBands · TidePool
+    │       ├── Dive.tsx         dive/DiveAtmosphere
+    │       ├── Landmarks.tsx    True-depth ocean landmarks
+    │       ├── Sunlight.tsx     sunlight/ColourDepth
+    │       ├── Twilight.tsx     twilight/Echogram · Migration
+    │       ├── Midnight.tsx     midnight/Deep · Creatures · Lantern · Alarm · FieldLog · creatures/{angler,atolla,gulper,loosejaw,siphonophore,kit}
+    │       ├── Abyss.tsx        abyss/Plate · Measure · Pressure · Seafloor
+    │       └── Return.tsx       return/ReturnActions
+    ├── content/
+    │   └── copy.ts              All editorial copy, Indonesian zone titles & NOAA/Scripps citations
+    └── lib/
+        ├── ticker.ts            Single requestAnimationFrame hub via gsap.ticker
+        ├── depth.ts             Continuous 0 m → 10,935 m depth signal from scroll position
+        ├── moon.ts              Astronomical lunar phase & sky position calculations
+        ├── tide.ts              Principal M2 lunar tidal height estimator
+        ├── tide-lapse.ts        24h 50m compressed tidal cycle playback
+        ├── sky.ts               24-stop local hour sky/water palette interpolation
+        ├── sky-store.ts         Reactive sky & clock store
+        ├── ocean-state.ts       Mutable bridge for WebGL ocean uniforms
+        ├── colour-depth.ts      Beer–Lambert per-wavelength water absorption solver
+        ├── surf.ts              Procedural shoreline wave & wet-sand helpers
+        ├── cup.ts               Styrofoam cup hydrostatic compression physics & state
+        ├── deep.ts              Midnight zone lantern & creature helpers
+        ├── audio.ts             Procedural Web Audio ambient engine
+        ├── env.ts               Device performance tiering & reduced-motion detection
+        ├── scroll.ts            Lenis smooth scroll bridge (autoRaf: false)
+        ├── pointer.ts           Unified pointer coordinates
+        ├── rect.ts              Cached bounding-rect geometry (zero per-frame layout reads)
+        ├── hydrated.ts          SSR hydration guard
+        ├── intro.ts             Preloader readiness state
+        └── math.ts              lerp, smoothstep, mixRgb, hexToRgb, clamp
 ```
 
 ---
 
-## Menjalankan Proyek
+## Performance & Engineering Rules
+
+- **Single `requestAnimationFrame` (`1 rAF`):** Every per-frame loop runs through [`src/lib/ticker.ts`](src/lib/ticker.ts) (`gsap.ticker`) and pauses automatically whenever a zone leaves the viewport.
+- **Zero React Re-Renders per Frame:** Element bounds come from cached geometry ([`src/lib/rect.ts`](src/lib/rect.ts)), and the droplet cursor & sounding line write `transform` only while actively moving (zero DOM writes at rest).
+- **Single WebGL Context (`1 GL`):** [`Ocean.tsx`](src/components/gl/Ocean.tsx) compiles asynchronously via `KHR_parallel_shader_compile`, lowers render scale automatically if frame times exceed ~21 ms, and halts draws whenever opaque zones or the preloader cover the viewport.
+- **Viewport-Height Sticky Canvases & Idle Painting:** `FishSchool`, `MarineSnow`, and `Plankton` run on single-screen sticky canvases inside `.clip-box` (`overflow: clip`); the `Echogram` paints once to `ImageData` in ≤ 6 ms idle slices; `Surf` redraws only the visible band + half-viewport overscan; `Midnight` steps Verlet physics exclusively when creatures are near the screen.
+- **Selective Hydration & Static Markup:** Each zone hydrates inside its own `<Suspense>` boundary; draggable stickers initialize lazily on first press; `Abyss/Plate.tsx` renders static server markup with zero initial JS and `Pressure.tsx` mutates DOM text only on value changes across 32 discrete font-weight steps.
+- **Zero-FOUC Chrome & CSS Pause:** `html[data-js]` hides the native scrollbar before first paint (zero horizontal shift), and CSS animations pause automatically outside `.zone[data-inview]`.
+
+---
+
+## Running Locally
+
+**Requirements:** Node.js `20+` and npm.
 
 ```bash
 # Install dependencies
 npm install
 
-# Dev server (http://localhost:3000)
+# Start development server (http://localhost:3000)
 npm run dev
-
-# Production build
-npm run build
-npm run start
-
-# Lint
-npm run lint
 ```
 
-**Node.js** versi 18+ direkomendasikan.
+### Production Verification
+
+```bash
+npx tsc --noEmit
+npm run lint
+npm run build
+npm run start
+```
 
 ---
 
-## Parameter QA
+## QA URL Parameters
 
-Tambahkan query string di URL untuk pengujian cepat:
+Append query parameters to test deterministic lighting, device tiers, or reduced motion:
 
-| Parameter | Contoh | Fungsi |
+| Parameter | Example | Behaviour |
 |---|---|---|
-| `t` | `?t=2026-10-30T21:40` | Kunci waktu (langit, bulan, pasang) ke momen tertentu |
-| `q` | `?q=low` | Paksa device tier: `high` / `mid` / `low` |
-| `motion` | `?motion=reduce` | Simulasikan `prefers-reduced-motion` |
+| `?t=` | `?t=2026-10-30T21:40` | Locks local clock, sky light, lunar phase, and tidal stage to a specific timestamp. |
+| `?q=` | `?q=low` / `mid` / `high` | Forces device performance tier and WebGL/canvas budget. |
+| `?motion=` | `?motion=reduce` | Simulates `prefers-reduced-motion`: calm transitions and reduced animation loops while keeping interactive instruments functional. |
 
 ---
 
-## Aturan Performa
+## Scientific Sources
 
-Desain performa proyek ini dioptimalkan dari ground-up:
+All quantitative figures are grounded in primary oceanographic references documented in [`src/content/copy.ts`](src/content/copy.ts):
 
-- **Satu `requestAnimationFrame`**: semua animasi per-frame lewat `gsap.ticker` (`lib/ticker.ts`) dan berhenti saat zona di luar layar.
-- **Nol render React per frame**: posisi elemen dibaca dari cache (`lib/rect.ts`), bukan `getBoundingClientRect` tiap frame.
-- **Satu konteks WebGL**: shader dikompilasi asinkron (`KHR_parallel_shader_compile`), resolusi turun otomatis bila frame > ~21 ms, tidak menggambar saat tertutup zona opaque atau preloader.
-- **CSS animation pause**: animasi CSS di-pause di zona yang tidak terlihat (`.zone[data-inview]`).
-- **Kanvas sticky** (jejak kaki, ikan, salju laut, plankton): layer setinggi satu layar, bukan setinggi zona — zona yang memuatnya memakai `.clip-box` (`overflow: clip`).
-- **Lazy hydration**: tiap zona dibungkus `<Suspense>` supaya hydration terpecah jadi task-task pendek. Draggable stiker dibuat saat stiker pertama kali ditekan.
-- **Echogram**: dilukis sekali ke `ImageData` dalam irisan idle ≤ 6 ms dengan tabel lookup, bukan per frame.
-- **Surf canvas**: dua kanvas yang ter-scroll secara native bersama halaman; hanya pita yang terlihat + setengah layar overscan yang digambar ulang; berhenti bila pita itu kering.
-- **Kanvas ber-koordinat dunia**: konten di-scroll dengan offset, bukan menempel di layar; marine snow di-wrap dengan modulo.
-- **Midnight Zone**: satu canvas menggambar tubuh hewan → dipotong dengan mask lubang lentera → cahaya bioluminesen di atasnya. Simulasi Verlet hanya berjalan untuk hewan di dekat layar; berhenti total bila tidak ada yang mendekati.
-- **Kursor**: hanya menulis `transform` saat pointer atau pegas bergerak — diam = nol penulisan DOM. Status dibaca dari `pointerover` + hit-test tiap ≥ 120 ms.
-- **Abisal**: `Plate.tsx` adalah markup statis server (nol JS untuk render awal). `Pressure.tsx` menulis teks hanya saat nilai berubah, berat huruf dalam 32 langkah diskret.
-- **Tali duga**: hanya menulis `transform` saat nilai berubah — diam = nol penulisan DOM. Scrollbar bawaan disembunyikan via `html[data-js]` (diset sebelum paint pertama) sehingga lebar halaman tidak bergeser.
+- **NOAA Ocean Service & NOAA Ocean Exploration:** light-zone boundaries (`200 m` / `1,000 m`), hydrostatic pressure (`+1 atm` per `10.06 m`), Challenger Deep depth (`±10,935 m`), Diel Vertical Migration as *"the greatest migration on Earth"*, spectral light absorption with depth (red lost first; red fish appears black by `100 m`; irradiance drops `10×` per `75 m`), and the WWII sonar *"false bottom"* (`300–500 m` by day).
+- **Scripps Institution of Oceanography:** *xenophyophores* documented at `10,641 m` (2011) and *Hirondellea gigas* amphipods collected at `10,929 m` in Challenger Deep.
+- **Hydrographic Calculations & Coordinates:** `kg/cm² = atm × 1.0332`; `2,086 m = 10,935 − 8,849 m` (Mount Everest height); Challenger Deep coordinates `11°22.4′N 142°35.5′E`.
+
+> Note: Tidal height displayed in `01 · Sekarang` and `03 · Pantai` is an astronomical **M2 lunar estimate** for illustration, not a coastal navigation prediction.
 
 ---
 
-## Catatan Fakta
-
-Semua data saintifik bersumber dari:
-
-- **NOAA Ocean Service & NOAA Ocean Exploration**: batas zona cahaya (200 m / 1.000 m), +1 atm per 10,06 m, kedalaman Challenger Deep ±10.935 m, migrasi vertikal harian sebagai "greatest migration on Earth", urutan hilangnya warna (merah dulu, biru paling dalam; ikan merah tampak hitam di 100 m; cahaya turun 10× tiap 75 m), "false bottom" sonar Perang Dunia II (lapisan 300–500 m siang hari).
-- **Scripps Institution of Oceanography**: xenophyophore di 10.641 m (2011), *Hirondellea gigas* dari 10.929 m.
-- **Wikipedia**: koordinat Challenger Deep 11°22,4′LU 142°35,5′BT.
-- **Kalkulasi**: kg per cm² = atm × 1,0332; 2.086 m = 10.935 − 8.849 (tinggi Everest); kedalaman 1% per warna di Fig. 1 adalah perkiraan untuk air laut jernih.
-
-> Pasang yang ditampilkan adalah **estimasi lunar**, bukan prediksi navigasi.
-
----
-
-## Lisensi
+## License
 
 MIT

@@ -69,28 +69,6 @@ function makeBlackTexture(gl: OGLRenderingContext) {
   });
 }
 
-function loadTextureImage(
-  gl: OGLRenderingContext,
-  tex: Texture,
-  src: string,
-  onLoaded: () => void,
-) {
-  const img = new Image();
-  img.decoding = "async";
-  img.crossOrigin = "anonymous";
-  img.onload = () => {
-    tex.image = img;
-    tex.width = img.naturalWidth || img.width;
-    tex.height = img.naturalHeight || img.height;
-    tex.minFilter = gl.LINEAR;
-    tex.magFilter = gl.LINEAR;
-    tex.needsUpdate = true;
-    onLoaded();
-  };
-  img.src = src;
-  return img;
-}
-
 /**
  * The fixed ocean behind the page. One WebGL context, one draw call per frame,
  * and no draw at all while an opaque zone covers it.
@@ -114,10 +92,16 @@ export default function Ocean() {
         powerPreference: "high-performance",
       });
     } catch {
+      oceanState.ready = true;
+      window.dispatchEvent(new Event("ocean:ready"));
       return;
     }
     const gl = renderer.gl;
-    if (!gl) return;
+    if (!gl) {
+      oceanState.ready = true;
+      window.dispatchEvent(new Event("ocean:ready"));
+      return;
+    }
     const canvas = gl.canvas as HTMLCanvasElement;
     canvas.style.display = "block";
     container.appendChild(canvas);
@@ -140,21 +124,13 @@ export default function Ocean() {
       wrapT: gl.CLAMP_TO_EDGE,
     });
 
-    // Painterly volumetric cumulus & high-altitude mist luminance textures.
+    // Procedural cloud fallback stays crisp with zero missing-texture 404s.
     const cloudTex = makeBlackTexture(gl);
     const mistTex = makeBlackTexture(gl);
-    let loadedTexCount = 0;
-    let cloudReadyTarget = 0;
-    let cloudReady = 0;
+    const cloudReady = 0;
     let disposed = false;
-
-    const markTexLoaded = () => {
-      if (disposed) return;
-      loadedTexCount++;
-      if (loadedTexCount >= 2) cloudReadyTarget = 1;
-    };
-    loadTextureImage(gl, cloudTex, "/assets/hero/clouds-volumetric.jpg", markTexLoaded);
-    loadTextureImage(gl, mistTex, "/assets/hero/clouds-mist.jpg", markTexLoaded);
+    let fontsSettled = false;
+    let warmFrameCompleted = false;
 
     // Ripple centres in document px so ripples stay pinned where water was touched.
     const ripples = Array.from({ length: RIPPLE_COUNT }, () => [0, 0, -100, 0]);
@@ -262,7 +238,15 @@ export default function Ocean() {
     };
     measure();
     ScrollTrigger.addEventListener("refresh", measure);
-    document.fonts?.ready.then(() => (oceanState.textDirty = true));
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (disposed) return;
+        fontsSettled = true;
+        oceanState.textDirty = true;
+      });
+    } else {
+      fontsSettled = true;
+    }
 
     let visible = true;
     let textOn = 0;
@@ -332,8 +316,9 @@ export default function Ocean() {
         visible = show;
         canvas.style.visibility = show ? "visible" : "hidden";
       }
-      if (!show) return;
-      if (oceanState.held && !first) return;
+      const needsWarmRender = first || (fontsSettled && !warmFrameCompleted);
+      if (!show && !needsWarmRender) return;
+      if (oceanState.held && !needsWarmRender) return;
       if (oceanState.textDirty) drawText();
 
       const t = env.reduced ? 14 : time;
@@ -372,7 +357,6 @@ export default function Ocean() {
 
       textOn += ((inHero ? oceanState.textOn : 0) - textOn) * Math.min(1, dt * 2.6);
       atmosphereOn += ((inHero ? oceanState.atmosphereOn : 1) - atmosphereOn) * Math.min(1, dt * 1.9);
-      cloudReady += (cloudReadyTarget - cloudReady) * Math.min(1, dt * 2.4);
 
       while (oceanState.pending.length) {
         const r = oceanState.pending.shift()!;
@@ -446,8 +430,11 @@ export default function Ocean() {
 
       if (first) {
         first = false;
-        oceanState.ready = true;
         document.documentElement.setAttribute("data-gl", "");
+      }
+      if (fontsSettled && !warmFrameCompleted) {
+        warmFrameCompleted = true;
+        oceanState.ready = true;
         window.dispatchEvent(new Event("ocean:ready"));
       }
 

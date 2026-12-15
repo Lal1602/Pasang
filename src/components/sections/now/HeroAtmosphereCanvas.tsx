@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { loadAndDecodePasangAsset } from "@/lib/asset-preloader";
 import { byTier, env, initEnv } from "@/lib/env";
 import { clamp, lerp } from "@/lib/math";
 import { oceanState } from "@/lib/ocean-state";
@@ -128,12 +129,9 @@ export function HeroAtmosphereCanvas() {
     let mistSprites: MistSprites | null = null;
     let disposed = false;
 
-    const mistImg = new Image();
-    mistImg.decoding = "async";
-    mistImg.onload = () => {
-      if (!disposed) mistSprites = buildAlphaMists(mistImg);
-    };
-    mistImg.src = "/assets/hero/clouds-mist.jpg";
+    void loadAndDecodePasangAsset("/assets/hero/sea-fog.jpg").then((img) => {
+      if (!disposed && img) mistSprites = buildAlphaMists(img);
+    });
 
     const birdCount = byTier(6, 4, 3);
     const dropletCount = byTier(42, 26, 14);

@@ -135,6 +135,24 @@ html[data-js]:not([data-intro]) :is([data-hero-fade], [data-hero-artifact]) {
 @keyframes failsafe-visibility { to { visibility: visible; } }
 @keyframes failsafe-opacity { to { opacity: 1; } }
 
+html[data-motion="reduce"] .preloader {
+  display: none;
+}
+
+@keyframes preloader-tide-slide {
+  from {
+    transform: translateX(0px);
+  }
+  to {
+    transform: translateX(-160px);
+  }
+}
+
+.preloader-wave-slide {
+  animation: preloader-tide-slide 2.2s linear infinite;
+  will-change: transform;
+}
+
 /* ---------- layout ---------- */
 
 .wrap { padding-inline: var(--gutter); width: 100%; }
